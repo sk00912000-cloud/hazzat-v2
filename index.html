@@ -8,83 +8,83 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Inter', 'Noto Naskh Arabic', sans-serif; }
-    html, body { margin: 0; padding: 0; height: 100%; background: #f0f9ff; color: #0f172a; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #f0fdf4; color: #0f172a; }
 
     .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
     .topbar {
-      background: #0f172a; color: #ffffff; padding: 10px 16px;
+      background: #052e16; color: #ffffff; padding: 10px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      border-bottom: 2px solid #38bdf8; flex-shrink: 0; flex-wrap: wrap;
+      border-bottom: 2px solid #22c55e; flex-shrink: 0; flex-wrap: wrap;
     }
     .brand-box { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
-      width: 36px; height: 36px; border-radius: 10px; background: #0284c7;
+      width: 36px; height: 36px; border-radius: 10px; background: #16a34a;
       display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #fff;
-      border: 1px solid #7dd3fc;
+      border: 1px solid #86efac;
     }
     .brand-title { font-size: 16px; font-weight: 800; margin: 0; letter-spacing: -0.2px; color: #ffffff; }
-    .brand-sub { font-size: 11px; color: #bae6fd; margin: 0; }
+    .brand-sub { font-size: 11px; color: #bbf7d0; margin: 0; }
 
-    .main-nav { display: flex; gap: 6px; background: #1e293b; padding: 4px; border-radius: 10px; flex-wrap: wrap; }
+    .main-nav { display: flex; gap: 6px; background: #14532d; padding: 4px; border-radius: 10px; flex-wrap: wrap; }
     .main-nav-btn {
-      border: none; background: transparent; color: #e0f2fe; padding: 8px 14px;
+      border: none; background: transparent; color: #dcfce7; padding: 8px 14px;
       border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s;
     }
-    .main-nav-btn:hover { color: #ffffff; background: rgba(125,211,252,0.14); }
-    .main-nav-btn.active { background: #0284c7; color: #ffffff; }
+    .main-nav-btn:hover { color: #ffffff; background: rgba(134,239,172,0.16); }
+    .main-nav-btn.active { background: #16a34a; color: #ffffff; }
 
     .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-info {
-      background: #1e293b; border: 1px solid #38bdf8; color: #f0f9ff;
+      background: #14532d; border: 1px solid #4ade80; color: #f0fdf4;
       padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
       display: flex; align-items: center; gap: 6px;
     }
     .pill-btn {
       border: none; padding: 7px 11px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .btn-blue { background: #0284c7; color: #ffffff; }
-    .btn-blue:hover { background: #0369a1; }
-    .btn-navy { background: #0f172a; color: #ffffff; border: 1px solid #7dd3fc; }
-    .btn-outline { background: #ffffff; color: #0f172a; border: 1.5px solid #7dd3fc; }
-    .btn-outline:hover { border-color: #0284c7; background: #f0f9ff; color: #0369a1; }
+    .btn-green { background: #16a34a; color: #ffffff; }
+    .btn-green:hover { background: #15803d; }
+    .btn-navy { background: #052e16; color: #ffffff; border: 1px solid #86efac; }
+    .btn-outline { background: #ffffff; color: #052e16; border: 1.5px solid #86efac; }
+    .btn-outline:hover { border-color: #16a34a; background: #f0fdf4; color: #15803d; }
     .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
     .bg-sync-badge {
       position: fixed; right: 14px; bottom: 14px; z-index: 950;
-      background: #0f172a; color: #ffffff; border: 1px solid #38bdf8;
+      background: #052e16; color: #ffffff; border: 1px solid #4ade80;
       padding: 7px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      box-shadow: 0 8px 20px rgba(2,132,199,0.22); display: none; align-items: center; gap: 6px;
+      box-shadow: 0 8px 20px rgba(22,163,74,0.22); display: none; align-items: center; gap: 6px;
     }
-    .bg-sync-badge.saving { display: flex; background: #0369a1; border-color: #7dd3fc; }
-    .bg-sync-badge.saved { display: flex; background: #0f172a; border-color: #38bdf8; color: #7dd3fc; }
+    .bg-sync-badge.saving { display: flex; background: #15803d; border-color: #86efac; }
+    .bg-sync-badge.saved { display: flex; background: #052e16; border-color: #4ade80; color: #86efac; }
     .bg-sync-badge.error { display: flex; background: #7f1d1d; border-color: #f87171; }
 
     .view-section { display: none; flex: 1; overflow: hidden; }
     .view-section.active { display: flex; }
 
-    .pos-container { display: flex; width: 100%; height: 100%; overflow: hidden; background: #e0f2fe; }
+    .pos-container { display: flex; width: 100%; height: 100%; overflow: hidden; background: #dcfce7; }
     .pos-left-rail {
-      width: 196px; background: #ffffff; border-right: 1px solid #bae6fd;
+      width: 196px; background: #ffffff; border-right: 1px solid #bbf7d0;
       display: flex; flex-direction: column; padding: 12px; gap: 8px; overflow-y: auto; flex-shrink: 0;
     }
-    .rail-title { font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+    .rail-title { font-size: 11px; font-weight: 800; color: #15803d; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
     .cat-tile {
-      width: 100%; padding: 13px 12px; border-radius: 12px; border: 1.5px solid #bae6fd;
+      width: 100%; padding: 13px 12px; border-radius: 12px; border: 1.5px solid #bbf7d0;
       background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700;
       text-align: left; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.14s;
     }
-    .cat-tile:hover { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
-    .cat-tile.active { background: #0284c7; color: #ffffff; border-color: #0284c7; box-shadow: 0 4px 12px rgba(2,132,199,0.25); }
+    .cat-tile:hover { border-color: #16a34a; background: #dcfce7; color: #15803d; }
+    .cat-tile.active { background: #16a34a; color: #ffffff; border-color: #16a34a; box-shadow: 0 4px 12px rgba(22,163,74,0.25); }
 
     .pos-center-area { flex: 1; display: flex; flex-direction: column; padding: 12px; overflow: hidden; }
     .pos-toolbar {
       display: flex; gap: 10px; align-items: center; background: #ffffff;
-      padding: 10px 12px; border-radius: 12px; border: 1.5px solid #bae6fd; margin-bottom: 12px; flex-shrink: 0;
+      padding: 10px 12px; border-radius: 12px; border: 1.5px solid #bbf7d0; margin-bottom: 12px; flex-shrink: 0;
     }
     .pos-toolbar select, .pos-toolbar input {
-      padding: 9px 12px; border: 1.5px solid #7dd3fc; border-radius: 10px; font-size: 13px; background: #f0f9ff; color: #0f172a;
+      padding: 9px 12px; border: 1.5px solid #86efac; border-radius: 10px; font-size: 13px; background: #f0fdf4; color: #0f172a;
     }
-    .pos-toolbar select:disabled { background: #e0f2fe; color: #0369a1; border-color: #38bdf8; font-weight: 800; }
+    .pos-toolbar select:disabled { background: #dcfce7; color: #15803d; border-color: #4ade80; font-weight: 800; }
     .pos-search-input { flex: 1; }
 
     .pos-grid {
@@ -93,159 +93,158 @@
       gap: 10px; align-content: start; padding-right: 4px;
     }
     .touch-card {
-      background: #ffffff; border: 1.5px solid #bae6fd; border-radius: 14px; padding: 10px;
+      background: #ffffff; border: 1.5px solid #bbf7d0; border-radius: 14px; padding: 10px;
       cursor: pointer; text-align: left; display: flex; flex-direction: column; justify-content: space-between;
-      min-height: 138px; transition: 0.12s; box-shadow: 0 2px 6px rgba(2,132,199,0.06);
+      min-height: 138px; transition: 0.12s; box-shadow: 0 2px 6px rgba(22,163,74,0.06);
     }
-    .touch-card:hover { border-color: #0284c7; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(2,132,199,0.16); }
-    .touch-card:active { transform: scale(0.98); background: #e0f2fe; }
+    .touch-card:hover { border-color: #16a34a; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(22,163,74,0.16); }
+    .touch-card:active { transform: scale(0.98); background: #dcfce7; }
     .tc-thumb-wrap {
-      width: 100%; height: 64px; border-radius: 10px; background: #e0f2fe;
-      border: 1px solid #bae6fd; display: flex; align-items: center; justify-content: center;
+      width: 100%; height: 64px; border-radius: 10px; background: #dcfce7;
+      border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: center;
       overflow: hidden; margin-bottom: 7px;
     }
     .tc-thumb-img { width: 100%; height: 100%; object-fit: cover; }
     .tc-icon { font-size: 24px; }
     .tc-name { font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.25; }
     .tc-cat { font-size: 10px; color: #64748b; margin-top: 2px; }
-    .tc-price { font-size: 14px; font-weight: 800; color: #0284c7; margin-top: 6px; }
+    .tc-price { font-size: 14px; font-weight: 800; color: #16a34a; margin-top: 6px; }
 
     .pos-right-cart {
-      width: 390px; background: #ffffff; border-left: 1px solid #bae6fd;
+      width: 390px; background: #ffffff; border-left: 1px solid #bbf7d0;
       display: flex; flex-direction: column; padding: 10px 12px; overflow: hidden; flex-shrink: 0;
     }
     .cart-top {
       display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 8px; border-bottom: 1.5px solid #bae6fd; flex-shrink: 0;
+      padding-bottom: 8px; border-bottom: 1.5px solid #bbf7d0; flex-shrink: 0;
     }
     .cart-top h3 { margin: 0; font-size: 14px; font-weight: 800; color: #0f172a; }
 
     .order-meta-box {
-      background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 10px;
+      background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 10px;
       padding: 8px; margin-top: 8px; flex-shrink: 0;
     }
     .order-type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 6px; }
     .ot-btn {
-      padding: 7px 4px; border-radius: 8px; border: 1.5px solid #7dd3fc; background: #ffffff;
+      padding: 7px 4px; border-radius: 8px; border: 1.5px solid #86efac; background: #ffffff;
       font-size: 11px; font-weight: 700; cursor: pointer; color: #0f172a; transition: 0.12s;
     }
-    .ot-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    .ot-btn.active { background: #16a34a; color: #ffffff; border-color: #16a34a; }
     .cart-note-input {
-      width: 100%; padding: 6px 9px; border: 1.5px solid #7dd3fc; border-radius: 8px;
+      width: 100%; padding: 6px 9px; border: 1.5px solid #86efac; border-radius: 8px;
       font-size: 11px; background: #ffffff; color: #0f172a;
     }
     .car-info-box {
-      display: none; margin-top: 6px; background: #e0f2fe; border: 1px solid #38bdf8;
+      display: none; margin-top: 6px; background: #dcfce7; border: 1px solid #4ade80;
       border-radius: 8px; padding: 6px;
     }
     .car-info-box.open { display: block; }
-    .car-info-label { font-size: 10px; font-weight: 800; color: #0369a1; margin-bottom: 3px; display: block; }
+    .car-info-label { font-size: 10px; font-weight: 800; color: #15803d; margin-bottom: 3px; display: block; }
 
     .cart-list { flex: 1; overflow-y: auto; padding: 6px 0; min-height: 70px; }
     .cart-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 6px; border-bottom: 1px dashed #bae6fd;
+      padding: 7px 6px; border-bottom: 1px dashed #bbf7d0;
     }
     .ci-thumb {
       width: 34px; height: 34px; border-radius: 8px; object-fit: cover;
-      border: 1px solid #7dd3fc; flex-shrink: 0; background: #e0f2fe;
+      border: 1px solid #86efac; flex-shrink: 0; background: #dcfce7;
     }
     .ci-info { flex: 1; }
     .ci-name { font-size: 12px; font-weight: 700; color: #0f172a; }
     .ci-sub { font-size: 11px; color: #64748b; }
     .ci-controls { display: flex; align-items: center; gap: 5px; }
     .q-btn {
-      width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid #7dd3fc;
-      background: #f0f9ff; color: #0f172a; font-weight: 800; font-size: 13px; cursor: pointer;
+      width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid #86efac;
+      background: #f0fdf4; color: #0f172a; font-weight: 800; font-size: 13px; cursor: pointer;
     }
-    .q-btn:hover { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
+    .q-btn:hover { border-color: #16a34a; background: #dcfce7; color: #15803d; }
     .rm-btn {
       width: 24px; height: 26px; border-radius: 8px; border: none;
       background: #fee2e2; color: #991b1b; font-weight: 800; cursor: pointer;
     }
 
-    .cart-footer { border-top: 1.5px solid #bae6fd; padding-top: 8px; flex-shrink: 0; }
+    .cart-footer { border-top: 1.5px solid #bbf7d0; padding-top: 8px; flex-shrink: 0; }
     .disc-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
-    .disc-row select, .disc-row input { padding: 6px 8px; border: 1.5px solid #7dd3fc; border-radius: 8px; font-size: 12px; color: #0f172a; background: #f0f9ff; }
+    .disc-row select, .disc-row input { padding: 6px 8px; border: 1.5px solid #86efac; border-radius: 8px; font-size: 12px; color: #0f172a; background: #f0fdf4; }
     .pay-methods { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 6px; }
     .pm-btn {
-      padding: 8px 4px; border-radius: 9px; border: 1.5px solid #7dd3fc; background: #ffffff;
+      padding: 8px 4px; border-radius: 9px; border: 1.5px solid #86efac; background: #ffffff;
       font-size: 11px; font-weight: 700; cursor: pointer; color: #0f172a;
     }
-    .pm-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .pm-btn.active { background: #052e16; color: #ffffff; border-color: #052e16; }
     .split-box {
-      display: none; background: #e0f2fe; border: 1px solid #38bdf8; border-radius: 8px;
+      display: none; background: #dcfce7; border: 1px solid #4ade80; border-radius: 8px;
       padding: 8px; margin-bottom: 6px; font-size: 11px;
     }
     .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
-    .split-grid input { width: 100%; padding: 6px 8px; border: 1px solid #38bdf8; border-radius: 6px; font-size: 12px; font-weight: 700; background: #ffffff; }
+    .split-grid input { width: 100%; padding: 6px 8px; border: 1px solid #4ade80; border-radius: 6px; font-size: 12px; font-weight: 700; background: #ffffff; }
 
     .summary-lines { font-size: 11px; margin-bottom: 6px; }
     .s-line { display: flex; justify-content: space-between; margin: 2px 0; color: #475569; }
-    .s-line.grand { font-size: 15px; font-weight: 800; color: #0f172a; border-top: 1px solid #bae6fd; padding-top: 4px; margin-top: 4px; }
+    .s-line.grand { font-size: 15px; font-weight: 800; color: #0f172a; border-top: 1px solid #bbf7d0; padding-top: 4px; margin-top: 4px; }
 
     .action-pay-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; }
     .btn-pay-only {
       width: 100%; padding: 12px 10px; border: none; border-radius: 12px;
-      background: #0f172a; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
+      background: #052e16; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
     }
-    .btn-pay-only:hover { background: #1e293b; }
+    .btn-pay-only:hover { background: #14532d; }
     .btn-pay-print {
       width: 100%; padding: 12px 10px; border: none; border-radius: 12px;
-      background: #0284c7; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
+      background: #16a34a; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
     }
-    .btn-pay-print:hover { background: #0369a1; }
+    .btn-pay-print:hover { background: #15803d; }
     #posStatus { text-align: center; font-size: 11px; font-weight: 700; margin-top: 5px; min-height: 14px; }
 
     .scroll-view { flex: 1; overflow-y: auto; padding: 16px; width: 100%; }
     .card-panel {
       max-width: 980px; margin: 0 auto 16px; background: #ffffff; border-radius: 16px;
-      padding: 18px; border: 1.5px solid #bae6fd; box-shadow: 0 4px 14px rgba(2,132,199,0.06);
+      padding: 18px; border: 1.5px solid #bbf7d0; box-shadow: 0 4px 14px rgba(22,163,74,0.06);
     }
     .card-panel.narrow { max-width: 560px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     label.fld-lbl { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-top: 10px; margin-bottom: 4px; }
-    .inp { width: 100%; padding: 10px; border: 1.5px solid #7dd3fc; border-radius: 10px; font-size: 13px; background: #f0f9ff; color: #0f172a; }
-    .inp:disabled { background: #e0f2fe; color: #0f172a; font-weight: 700; }
-    .transfer-box { background: #e0f2fe; border: 1.5px solid #38bdf8; padding: 10px; border-radius: 10px; margin-top: 10px; display: none; }
-    .btn-full { width: 100%; padding: 13px; background: #0284c7; color: #ffffff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 14px; cursor: pointer; }
-    .btn-full:hover { background: #0369a1; }
+    .inp { width: 100%; padding: 10px; border: 1.5px solid #86efac; border-radius: 10px; font-size: 13px; background: #f0fdf4; color: #0f172a; }
+    .inp:disabled { background: #dcfce7; color: #0f172a; font-weight: 700; }
+    .transfer-box { background: #dcfce7; border: 1.5px solid #4ade80; padding: 10px; border-radius: 10px; margin-top: 10px; display: none; }
+    .btn-full { width: 100%; padding: 13px; background: #16a34a; color: #ffffff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; margin-top: 14px; cursor: pointer; }
+    .btn-full:hover { background: #15803d; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
-    th { text-align: left; color: #0369a1; padding: 8px; border-bottom: 1.5px solid #7dd3fc; background: #e0f2fe; font-weight: 700; }
-    td { padding: 8px; border-bottom: 1px solid #e0f2fe; color: #0f172a; }
-    .tbl-thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid #7dd3fc; background: #e0f2fe; }
-    .badge { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+    th { text-align: left; color: #15803d; padding: 8px; border-bottom: 1.5px solid #86efac; background: #dcfce7; font-weight: 700; }
+    td { padding: 8px; border-bottom: 1px solid #dcfce7; color: #0f172a; }
+    .tbl-thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid #86efac; background: #dcfce7; }
+    .badge { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; background: #dcfce7; color: #15803d; }
     .badge-ret { background: #fee2e2; color: #991b1b; }
-    .stock-ok { padding: 3px 8px; border-radius: 6px; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+    .stock-ok { padding: 3px 8px; border-radius: 6px; font-weight: 700; background: #dcfce7; color: #15803d; }
     .stock-low { padding: 3px 8px; border-radius: 6px; font-weight: 700; background: #fee2e2; color: #991b1b; }
-    .kpi-box { background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 12px; padding: 14px; }
+    .kpi-box { background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 12px; padding: 14px; }
     .kpi-title { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
     .kpi-val { font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 4px; }
 
-    /* Product Picture Box inside Menu Modal */
     .img-picker-box {
-      margin-top: 12px; background: #e0f2fe; border: 1.5px solid #7dd3fc;
+      margin-top: 12px; background: #dcfce7; border: 1.5px solid #86efac;
       border-radius: 12px; padding: 12px;
     }
     .img-picker-flex { display: flex; gap: 12px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
     .img-preview-box {
-      width: 72px; height: 72px; border-radius: 12px; border: 1.5px solid #38bdf8;
+      width: 72px; height: 72px; border-radius: 12px; border: 1.5px solid #4ade80;
       background: #ffffff; display: flex; align-items: center; justify-content: center;
       overflow: hidden; flex-shrink: 0; font-size: 26px;
     }
     .img-preview-box img { width: 100%; height: 100%; object-fit: cover; }
 
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.72);
+      display: none; position: fixed; inset: 0; background: rgba(5,46,22,0.72);
       z-index: 1000; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
       background: #ffffff; border-radius: 16px; max-width: 420px; width: 100%;
       padding: 18px; box-shadow: 0 24px 48px rgba(0,0,0,0.3); max-height: 92vh; overflow-y: auto;
-      border: 1.5px solid #bae6fd;
+      border: 1.5px solid #bbf7d0;
     }
     .modal-card.wide { max-width: 640px; }
     .modal-card.receipt-modal { max-width: 380px; }
@@ -280,7 +279,7 @@
       display: flex; justify-content: space-between; font-size: 10.5px; margin: 2px 0; gap: 6px;
     }
     .z-meta-note {
-      background: #f0f9ff; border-left: 2.5px solid #000; padding: 3px 6px;
+      background: #f0fdf4; border-left: 2.5px solid #000; padding: 3px 6px;
       margin: 4px 0; font-size: 10.5px; font-weight: 600; word-break: break-word;
     }
     .z-hr { border-top: 1px dashed #000; margin: 7px 0; }
@@ -342,7 +341,7 @@
 
     <div class="topbar-right">
       <div class="pill-info" id="shiftBadge">⏱️ Shift: Checking...</div>
-      <button class="pill-btn btn-blue" id="shiftActionBtn" onclick="openShiftModal()">Shift Open / Close</button>
+      <button class="pill-btn btn-green" id="shiftActionBtn" onclick="openShiftModal()">Shift Open / Close</button>
       <div class="pill-info" id="cashierBadge">👤 Not Logged In</div>
       <button class="pill-btn btn-outline" onclick="openCashierLoginModal()">Switch / Login</button>
       <button class="pill-btn btn-navy" onclick="openCashierManagerModal()">⚙️ Cashiers</button>
@@ -410,7 +409,7 @@
           </div>
 
           <div class="split-box" id="splitBox">
-            <div style="font-weight:700; color:#0369a1;">Split Payment (Cash + Card):</div>
+            <div style="font-weight:700; color:#15803d;">Split Payment (Cash + Card):</div>
             <div class="split-grid">
               <div>
                 <label style="font-size:10px; font-weight:700;">Cash (SAR)</label>
@@ -454,14 +453,14 @@
               <option value="BLVD.2">BLVD.2</option>
             </select>
             <button class="pill-btn btn-outline" onclick="document.getElementById('repDate').value=''; loadSalesReport(true);">All Dates</button>
-            <button class="pill-btn btn-blue" onclick="loadSalesReport(true)">🔄 Refresh</button>
+            <button class="pill-btn btn-green" onclick="loadSalesReport(true)">🔄 Refresh</button>
           </div>
         </div>
 
         <div class="grid-4" style="margin-top:14px;">
           <div class="kpi-box"><div class="kpi-title">Net Sales</div><div class="kpi-val" id="kpiTotal">0.00 SAR</div></div>
-          <div class="kpi-box"><div class="kpi-title">Cash Sales</div><div class="kpi-val" style="color:#0f172a;" id="kpiCash">0.00 SAR</div></div>
-          <div class="kpi-box"><div class="kpi-title">Card (Mada) Sales</div><div class="kpi-val" style="color:#0284c7;" id="kpiCard">0.00 SAR</div></div>
+          <div class="kpi-box"><div class="kpi-title">Cash Sales</div><div class="kpi-val" style="color:#052e16;" id="kpiCash">0.00 SAR</div></div>
+          <div class="kpi-box"><div class="kpi-title">Card (Mada) Sales</div><div class="kpi-val" style="color:#16a34a;" id="kpiCard">0.00 SAR</div></div>
           <div class="kpi-box"><div class="kpi-title">Orders / Returned</div><div class="kpi-val" id="kpiOrders">0 / 0</div></div>
         </div>
       </div>
@@ -495,7 +494,7 @@
           </div>
           <div style="display:flex; gap:8px;">
             <button type="button" class="pill-btn btn-outline" onclick="refreshMenuAndProducts()">🔄 Sync Products</button>
-            <button type="button" class="pill-btn btn-blue" style="padding:9px 14px; font-size:12px;" onclick="openAddMenuModal()">+ Add New Item</button>
+            <button type="button" class="pill-btn btn-green" style="padding:9px 14px; font-size:12px;" onclick="openAddMenuModal()">+ Add New Item</button>
           </div>
         </div>
 
@@ -526,7 +525,7 @@
         <div class="grid-2">
           <div><label class="fld-lbl">DATE</label><input type="date" id="date" class="inp"></div>
           <div>
-            <label class="fld-lbl">BRANCH <span id="lockBtn" onclick="toggleBranchLock()" style="color:#0284c7; cursor:pointer; float:right;">🔒 Lock</span></label>
+            <label class="fld-lbl">BRANCH <span id="lockBtn" onclick="toggleBranchLock()" style="color:#16a34a; cursor:pointer; float:right;">🔒 Lock</span></label>
             <select id="branch" class="inp" onchange="onBranchChange()"></select>
           </div>
         </div>
@@ -588,9 +587,8 @@
     <label class="fld-lbl">SELLING PRICE (SAR - INCL. 15% VAT)</label>
     <input type="number" id="admItemPrice" class="inp" step="any" placeholder="15">
 
-    <!-- Product Picture Section -->
     <div class="img-picker-box">
-      <strong style="font-size:12px; color:#0369a1;">🖼️ Product Picture (ছবি আপলোড করুন অথবা Image URL দিন)</strong>
+      <strong style="font-size:12px; color:#15803d;">🖼️ Product Picture (ছবি আপলোড করুন অথবা Image URL দিন)</strong>
       <div class="img-picker-flex">
         <div class="img-preview-box" id="admImgPreview">🍽️</div>
         <div style="flex:1; min-width:210px;">
@@ -603,10 +601,10 @@
       </div>
     </div>
 
-    <div style="margin-top:14px; background:#f0f9ff; border:1px solid #7dd3fc; border-radius:12px; padding:12px;">
+    <div style="margin-top:14px; background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong style="font-size:12px;">🧪 Recipe Ingredients (Product_List & BLVD পণ্যের তালিকা থেকে)</strong>
-        <button type="button" class="pill-btn btn-blue" onclick="addRecipeRow('', '')">+ Add Ingredient</button>
+        <button type="button" class="pill-btn btn-green" onclick="addRecipeRow('', '')">+ Add Ingredient</button>
       </div>
       <div id="recipeRowsContainer" style="margin-top:8px; display:flex; flex-direction:column; gap:8px;"></div>
     </div>
@@ -614,7 +612,7 @@
     <div id="menuAdminStatus" style="text-align:center; font-size:12px; font-weight:700; margin-top:8px;"></div>
 
     <div class="modal-actions">
-      <button type="button" class="pill-btn btn-blue" id="saveMenuModalBtn" style="flex:1; padding:11px; font-size:12px;" onclick="saveMenuFromModal()">💾 Save Menu & Recipe</button>
+      <button type="button" class="pill-btn btn-green" id="saveMenuModalBtn" style="flex:1; padding:11px; font-size:12px;" onclick="saveMenuFromModal()">💾 Save Menu & Recipe</button>
       <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px; font-size:12px;" onclick="closeModal('menuItemModal')">Cancel</button>
     </div>
   </div>
@@ -630,7 +628,7 @@
     <input type="password" id="loginPinInput" class="inp" maxlength="4" placeholder="••••" onkeyup="if(event.key==='Enter') submitCashierLogin()">
     <div id="loginStatus" style="font-size:12px; font-weight:700; color:#dc2626; margin-top:8px;"></div>
     <div class="modal-actions">
-      <button type="button" class="pill-btn btn-blue" style="flex:1; padding:11px;" onclick="submitCashierLogin()">Login</button>
+      <button type="button" class="pill-btn btn-green" style="flex:1; padding:11px;" onclick="submitCashierLogin()">Login</button>
       <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px;" onclick="closeModal('cashierLoginModal')">Cancel</button>
     </div>
   </div>
@@ -649,7 +647,7 @@
     <input type="password" id="mgrAdminPin" class="inp" maxlength="4" placeholder="Admin PIN">
     <div id="mgrStatus" style="font-size:12px; font-weight:700; margin-top:8px;"></div>
     <div class="modal-actions">
-      <button type="button" class="pill-btn btn-blue" style="flex:1; padding:11px;" onclick="saveCashierAccount()">Save Cashier</button>
+      <button type="button" class="pill-btn btn-green" style="flex:1; padding:11px;" onclick="saveCashierAccount()">Save Cashier</button>
       <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px;" onclick="closeModal('cashierManagerModal')">Close</button>
     </div>
   </div>
@@ -668,14 +666,13 @@
   <div class="modal-card receipt-modal">
     <div id="receiptPrintArea" class="receipt-80mm"></div>
     <div class="modal-actions">
-      <button type="button" class="pill-btn btn-blue" style="flex:1; padding:11px; font-size:12px;" onclick="window.print()">🖨️ Print 80mm</button>
+      <button type="button" class="pill-btn btn-green" style="flex:1; padding:11px; font-size:12px;" onclick="window.print()">🖨️ Print 80mm</button>
       <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px; font-size:12px;" onclick="closeModal('receiptModal')">Close</button>
     </div>
   </div>
 </div>
 
 <script>
-  // এখানে আপনার Google Apps Script Web App URL বসিয়ে দিন:
   const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx8S2N9jCAsLkaZgO5wyZFOfFERmSTsiyAkjxK_w1EnRlIe7N2GonBFI8tz0hV5SDcN/exec";
 
   const ZATCA_SELLER_NAME = "HAZZAT CHAPATI";
@@ -707,21 +704,21 @@
     "water": "مياه"
   };
 
-async function callGasApi(action, payload) {
-  if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === "YOUR_WEB_APP_URL_HERE") {
-    throw new Error("GAS_WEB_APP_URL সেট করা হয়নি!");
+  async function callGasApi(action, payload) {
+    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === "YOUR_WEB_APP_URL_HERE") {
+      throw new Error("GAS_WEB_APP_URL সেট করা হয়নি!");
+    }
+    const resp = await fetch(GAS_WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: action, payload: payload || {} })
+    });
+    const json = await resp.json();
+    if (!json.ok) {
+      throw new Error(json.error || "Server error");
+    }
+    return json.data;
   }
-  const resp = await fetch(GAS_WEB_APP_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: action, payload: payload || {} })
-  });
-  const json = await resp.json();
-  if (!json.ok) {
-    throw new Error(json.error || "Server error");
-  }
-  return json.data;
-}
 
   const CACHE_KEYS = {
     APP_CFG: 'hazzat_cache_app_cfg_v5',
@@ -1041,7 +1038,7 @@ async function callGasApi(action, payload) {
   function updateCashierBadge() {
     const badge = document.getElementById('cashierBadge');
     badge.innerHTML = (currentCashier && currentCashier.name)
-      ? '👤 ' + escapeHtml(currentCashier.name) + ' <span style="color:#7dd3fc;">(' + escapeHtml(currentCashier.role) + ')</span>'
+      ? '👤 ' + escapeHtml(currentCashier.name) + ' <span style="color:#86efac;">(' + escapeHtml(currentCashier.role) + ')</span>'
       : '👤 Not Logged In';
   }
 
@@ -1054,7 +1051,7 @@ async function callGasApi(action, payload) {
 
   async function submitCashierLogin() {
     const st = document.getElementById('loginStatus');
-    st.style.color = '#0284c7';
+    st.style.color = '#16a34a';
     st.innerText = 'যাচাই করা হচ্ছে...';
     try {
       const res = await callGasApi('verifyCashierLogin', {
@@ -1082,7 +1079,7 @@ async function callGasApi(action, payload) {
 
   async function saveCashierAccount() {
     const st = document.getElementById('mgrStatus');
-    st.style.color = '#0284c7';
+    st.style.color = '#16a34a';
     st.innerText = 'সেভ হচ্ছে...';
     try {
       const updatedList = await callGasApi('upsertCashierAccount', {
@@ -1093,7 +1090,7 @@ async function callGasApi(action, payload) {
       });
       cashierList = updatedList || [];
       populateCashierDropdown();
-      st.style.color = '#0284c7';
+      st.style.color = '#16a34a';
       st.innerText = '✅ ক্যাশিয়ার সফলভাবে আপডেট হয়েছে!';
     } catch (err) {
       st.style.color = '#dc2626';
@@ -1124,13 +1121,13 @@ async function callGasApi(action, payload) {
       const badge = document.getElementById('shiftBadge');
       const btn = document.getElementById('shiftActionBtn');
       if (activeShift.isOpen) {
-        badge.innerHTML = '🔵 Shift Open (' + escapeHtml(activeShift.branch) + ') • Open Cash: ' + activeShift.openingCash + ' SAR';
+        badge.innerHTML = '🟢 Shift Open (' + escapeHtml(activeShift.branch) + ') • Open Cash: ' + activeShift.openingCash + ' SAR';
         btn.innerText = '🔒 Shift Close';
-        btn.style.background = '#0f172a';
+        btn.style.background = '#052e16';
       } else {
         badge.innerHTML = '⚪ Shift Closed (' + escapeHtml(br) + ')';
-        btn.innerText = '🔵 Shift Open';
-        btn.style.background = '#0284c7';
+        btn.innerText = '🟢 Shift Open';
+        btn.style.background = '#16a34a';
       }
     } catch (e) {}
   }
@@ -1143,14 +1140,14 @@ async function callGasApi(action, payload) {
     document.getElementById('shiftModalStatus').innerText = '';
 
     if (!activeShift.isOpen) {
-      document.getElementById('shiftModalTitle').innerText = '🔵 Open New Shift (' + br + ')';
+      document.getElementById('shiftModalTitle').innerText = '🟢 Open New Shift (' + br + ')';
       body.innerHTML = '<p style="font-size:12px; color:#475569; margin:0 0 8px;">Cashier: <b>' + escapeHtml(currentCashier.name) + '</b></p>' +
         '<label class="fld-lbl">OPENING CASH IN DRAWER (SAR)</label><input type="number" id="shiftOpeningCash" class="inp" value="0" min="0" step="any">';
-      actions.innerHTML = '<button type="button" class="pill-btn btn-blue" style="flex:1; padding:11px;" onclick="submitOpenShift()">Start Shift</button>' +
+      actions.innerHTML = '<button type="button" class="pill-btn btn-green" style="flex:1; padding:11px;" onclick="submitOpenShift()">Start Shift</button>' +
         '<button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px;" onclick="closeModal(\'shiftModal\')">Cancel</button>';
     } else {
       document.getElementById('shiftModalTitle').innerText = '🔒 Close Shift & Z-Report (' + activeShift.branch + ')';
-      body.innerHTML = '<div style="font-size:12px; background:#f0f9ff; padding:10px; border-radius:10px; border:1px solid #bae6fd;">' +
+      body.innerHTML = '<div style="font-size:12px; background:#f0fdf4; padding:10px; border-radius:10px; border:1px solid #bbf7d0;">' +
         '<div>Shift ID: <b>' + escapeHtml(activeShift.shiftId) + '</b></div><div>Opened At: <b>' + escapeHtml(activeShift.openedAt) + '</b></div>' +
         '<div>Opening Cash: <b>' + Number(activeShift.openingCash).toFixed(2) + ' SAR</b></div></div>' +
         '<label class="fld-lbl">ACTUAL CLOSING CASH COUNTED (SAR)</label><input type="number" id="shiftClosingCash" class="inp" placeholder="0.00" min="0" step="any">';
@@ -1162,7 +1159,7 @@ async function callGasApi(action, payload) {
 
   async function submitOpenShift() {
     const st = document.getElementById('shiftModalStatus');
-    st.style.color = '#0284c7';
+    st.style.color = '#16a34a';
     st.innerText = 'শিফট ওপেন হচ্ছে...';
     try {
       const sh = await callGasApi('openPosShift', {
@@ -1181,7 +1178,7 @@ async function callGasApi(action, payload) {
 
   async function submitCloseShift() {
     const st = document.getElementById('shiftModalStatus');
-    st.style.color = '#0284c7';
+    st.style.color = '#16a34a';
     st.innerText = 'শিফট ক্লোজ ও Z-Report তৈরি হচ্ছে...';
     try {
       const zRep = await callGasApi('closePosShift', {
@@ -1461,142 +1458,52 @@ async function callGasApi(action, payload) {
     return nowObj.toISOString();
   }
 
-  function submitPosOrder(shouldPrint) {
-    const st = document.getElementById('posStatus');
-    const shiftBadgeText = (document.getElementById('shiftBadge').innerText || '').toLowerCase();
-    if (!activeShift.isOpen && shiftBadgeText.indexOf('shift open') !== -1) {
-      activeShift.isOpen = true;
-    }
-
-    if (!currentCashier) { openCashierLoginModal(); return; }
-    if (!activeShift.isOpen) { st.style.color = '#dc2626'; st.innerText = '⚠️ আগে Shift Open করুন!'; openShiftModal(); return; }
-    if (!cart.length) { st.style.color = '#dc2626'; st.innerText = '⚠️ কার্টে আইটেম যোগ করুন!'; return; }
-
-    const br = getActivePosBranch();
-    const totals = calculateTotals();
-    const customerNote = (document.getElementById('customerNotesInput').value || '').trim();
-    const carInfo = (orderType === 'Drive Thru') ? (document.getElementById('driveThruCarInput').value || '').trim() : '';
-
-    let splitCash = 0, paymentLabel = paymentMethod;
-    if (paymentMethod === 'Split') {
-      splitCash = Number(document.getElementById('splitCashInput').value) || 0;
-      if (splitCash < 0 || splitCash > totals.grandTotal) { st.style.color = '#dc2626'; st.innerText = '⚠️ Split Cash সঠিক নয়!'; return; }
-      paymentLabel = 'Split (Cash ' + splitCash.toFixed(2) + ' + Card ' + (totals.grandTotal - splitCash).toFixed(2) + ')';
-    }
-
-    const nowObj = new Date();
-    const tempOrderId = 'ORD-' + nowObj.getFullYear().toString().slice(-2) + ('0' + (nowObj.getMonth() + 1)).slice(-2) + ('0' + nowObj.getDate()).slice(-2) + '-' + nowObj.getTime().toString().slice(-4);
-    const dateVal = document.getElementById('posDate').value || todayIso;
-    const timeStr = nowObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const snapItems = cart.map(function(c) {
-      return { id: c.id, name: c.name.trim(), qty: c.qty, price: c.price, total: Number((c.price * c.qty).toFixed(2)) };
-    });
-
-    const receiptPayload = {
-      orderId: tempOrderId,
-      date: dateVal,
-      time: timeStr,
-      isoTimestamp: buildIsoTimestampForReceipt(dateVal, nowObj),
-      branch: br,
-      orderType: orderType,
-      customerNote: customerNote,
-      carInfo: carInfo,
-      cashier: currentCashier.name.trim(),
-      paymentMethod: paymentLabel,
-      items: snapItems,
-      subtotal: totals.subtotal,
-      discount: totals.discount,
-      taxableAmount: totals.taxableAmount,
-      vatAmount: totals.vatAmount,
-      total: totals.grandTotal,
-      productsCount: totals.count
-    };
-
-    const serverPayload = {
-      clientOrderId: tempOrderId,
-      branch: br,
-      lockedBranch: posLockedBranch,
-      date: dateVal,
-      orderType: orderType,
-      customerNote: customerNote,
-      carInfo: carInfo,
-      cashier: currentCashier.name.trim(),
-      paymentMethod: paymentMethod,
-      discountAmount: totals.discount,
-      splitCash: splitCash,
-      shouldPrint: Boolean(shouldPrint),
-      items: snapItems.map(function(c) { return { id: c.id, qty: c.qty }; })
-    };
-
-    clearCart();
-    st.style.color = '#0284c7';
-    st.innerText = '⚡ Ready for next order (' + tempOrderId + ')';
-    setTimeout(function() { if (st.innerText.indexOf(tempOrderId) !== -1) st.innerText = ''; }, 2000);
-    if (shouldPrint) openOrderReceipt(receiptPayload);
-
-    pendingBackgroundSaves++;
-    setBgBadge('saving', '⏳ Saving order (' + pendingBackgroundSaves + ')...');
-    clearSalesReportCaches();
-
-    callGasApi('savePosOrder', serverPayload).then(function() {
-      pendingBackgroundSaves = Math.max(0, pendingBackgroundSaves - 1);
-      if (pendingBackgroundSaves === 0) setBgBadge('saved', 'Saved ✓');
-      loadData(true);
-    }).catch(function(err) {
-      pendingBackgroundSaves = Math.max(0, pendingBackgroundSaves - 1);
-      setBgBadge('error', '⚠️ Save error: ' + err.message);
-    });
-  }
-
   function encodeZatcaTlvBase64(sellerName, vatNumber, timestampIso, totalWithVat, vatAmount) {
-    const utf8Encoder = new TextEncoder();
-    function makeTag(tagNum, strVal) {
-      const bytes = utf8Encoder.encode(String(strVal || ''));
+    function tlv(tag, val) {
+      const bytes = new TextEncoder().encode(String(val));
       const out = new Uint8Array(2 + bytes.length);
-      out[0] = tagNum & 0xff;
-      out[1] = bytes.length & 0xff;
+      out[0] = tag;
+      out[1] = bytes.length;
       out.set(bytes, 2);
       return out;
     }
-
-    const t1 = makeTag(1, sellerName);
-    const t2 = makeTag(2, vatNumber);
-    const t3 = makeTag(3, timestampIso);
-    const t4 = makeTag(4, Number(totalWithVat || 0).toFixed(2));
-    const t5 = makeTag(5, Number(vatAmount || 0).toFixed(2));
-
-    const totalLen = t1.length + t2.length + t3.length + t4.length + t5.length;
+    const parts = [
+      tlv(1, sellerName),
+      tlv(2, vatNumber),
+      tlv(3, timestampIso),
+      tlv(4, String(totalWithVat)),
+      tlv(5, String(vatAmount))
+    ];
+    let totalLen = 0;
+    parts.forEach(function(p) { totalLen += p.length; });
     const merged = new Uint8Array(totalLen);
     let offset = 0;
-    [t1, t2, t3, t4, t5].forEach(function(arr) {
-      merged.set(arr, offset);
-      offset += arr.length;
-    });
-
-    let binary = '';
-    for (let i = 0; i < merged.length; i++) {
-      binary += String.fromCharCode(merged[i]);
-    }
-    return btoa(binary);
+    parts.forEach(function(p) { merged.set(p, offset); offset += p.length; });
+    let bin = '';
+    for (let i = 0; i < merged.length; i++) bin += String.fromCharCode(merged[i]);
+    return btoa(bin);
   }
 
   function renderZatcaQrToCanvas(canvasId, base64Text) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
-    const size = 29;
-    const grid = Array.from({ length: size }, function() { return new Array(size).fill(false); });
-    const reserved = Array.from({ length: size }, function() { return new Array(size).fill(false); });
+    const size = 25;
+    const grid = [];
+    const reserved = [];
+    for (let r = 0; r < size; r++) {
+      grid[r] = new Array(size).fill(false);
+      reserved[r] = new Array(size).fill(false);
+    }
 
-    function placeFinder(r0, c0) {
+    function placeFinder(top, left) {
       for (let r = -1; r <= 7; r++) {
         for (let c = -1; c <= 7; c++) {
-          const rr = r0 + r, cc = c0 + c;
+          const rr = top + r, cc = left + c;
           if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
           reserved[rr][cc] = true;
-          const inBox = (r >= 0 && r <= 6 && c >= 0 && c <= 6);
-          const isBorder = (r === 0 || r === 6 || c === 0 || c === 6);
-          const isCenter = (r >= 2 && r <= 4 && c >= 2 && c <= 4);
-          grid[rr][cc] = inBox && (isBorder || isCenter);
+          const inOuter = (r === 0 || r === 6 || c === 0 || c === 6) && r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          const inInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          grid[rr][cc] = Boolean(inOuter || inInner);
         }
       }
     }
@@ -1702,7 +1609,7 @@ async function callGasApi(action, payload) {
 
     document.getElementById('receiptPrintArea').innerHTML =
       '<div class="z-header-ar">حزة جباتي</div>' +
-      '<div class="z-header-en">HAZZAT CHAPATI</div>' +
+      '<div class="z-header-en">' + escapeHtml(ZATCA_SELLER_NAME) + '</div>' +
       '<div class="z-inv-title-en">Simplified Tax Invoice</div>' +
       '<div class="z-inv-title-ar">فاتورة ضريبية مبسطة</div>' +
       '<div class="z-order-box">Order# ' + escapeHtml(order.orderId) + '</div>' +
@@ -1737,6 +1644,93 @@ async function callGasApi(action, payload) {
     );
     renderZatcaQrToCanvas('zatcaQrCanvas', zatcaBase64);
     openModal('receiptModal');
+  }
+
+  function submitPosOrder(shouldPrint) {
+    const st = document.getElementById('posStatus');
+    const shiftBadgeText = (document.getElementById('shiftBadge').innerText || '').toLowerCase();
+    if (!activeShift.isOpen && shiftBadgeText.indexOf('shift open') !== -1) {
+      activeShift.isOpen = true;
+    }
+
+    if (!currentCashier) { openCashierLoginModal(); return; }
+    if (!activeShift.isOpen) { st.style.color = '#dc2626'; st.innerText = '⚠️ আগে Shift Open করুন!'; openShiftModal(); return; }
+    if (!cart.length) { st.style.color = '#dc2626'; st.innerText = '⚠️ কার্টে আইটেম যোগ করুন!'; return; }
+
+    const br = getActivePosBranch();
+    const totals = calculateTotals();
+    const customerNote = (document.getElementById('customerNotesInput').value || '').trim();
+    const carInfo = (orderType === 'Drive Thru') ? (document.getElementById('driveThruCarInput').value || '').trim() : '';
+
+    let splitCash = 0, paymentLabel = paymentMethod;
+    if (paymentMethod === 'Split') {
+      splitCash = Number(document.getElementById('splitCashInput').value) || 0;
+      if (splitCash < 0 || splitCash > totals.grandTotal) { st.style.color = '#dc2626'; st.innerText = '⚠️ Split Cash সঠিক নয়!'; return; }
+      paymentLabel = 'Split (Cash ' + splitCash.toFixed(2) + ' + Card ' + (totals.grandTotal - splitCash).toFixed(2) + ')';
+    }
+
+    const nowObj = new Date();
+    const tempOrderId = 'ORD-' + nowObj.getFullYear().toString().slice(-2) + ('0' + (nowObj.getMonth() + 1)).slice(-2) + ('0' + nowObj.getDate()).slice(-2) + '-' + nowObj.getTime().toString().slice(-4);
+    const dateVal = document.getElementById('posDate').value || todayIso;
+    const timeStr = nowObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const snapItems = cart.map(function(c) {
+      return { id: c.id, name: c.name.trim(), qty: c.qty, price: c.price, total: Number((c.price * c.qty).toFixed(2)) };
+    });
+
+    const receiptPayload = {
+      orderId: tempOrderId,
+      date: dateVal,
+      time: timeStr,
+      isoTimestamp: buildIsoTimestampForReceipt(dateVal, nowObj),
+      branch: br,
+      cashier: currentCashier.name,
+      orderType: orderType,
+      customerNote: customerNote,
+      carInfo: carInfo,
+      items: snapItems,
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      taxableAmount: totals.taxableAmount,
+      vatAmount: totals.vatAmount,
+      total: totals.grandTotal,
+      paymentMethod: paymentLabel
+    };
+
+    const apiPayload = {
+      orderId: tempOrderId,
+      date: dateVal,
+      branch: br,
+      cashier: currentCashier.name,
+      shiftId: activeShift.shiftId || '',
+      orderType: orderType,
+      customerNote: customerNote,
+      carInfo: carInfo,
+      items: snapItems,
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      total: totals.grandTotal,
+      paymentMethod: paymentMethod,
+      splitCash: splitCash
+    };
+
+    clearCart();
+    clearSalesReportCaches();
+    st.style.color = '#16a34a';
+    st.innerText = '✅ অর্ডার সম্পন্ন (' + tempOrderId + ') — Sheet সিঙ্ক হচ্ছে...';
+    if (shouldPrint) openOrderReceipt(receiptPayload);
+
+    pendingBackgroundSaves += 1;
+    setBgBadge('saving', '⏳ Syncing order...');
+    callGasApi('createPosOrder', apiPayload).then(function(res) {
+      pendingBackgroundSaves = Math.max(0, pendingBackgroundSaves - 1);
+      setBgBadge('saved', 'Order Saved ✓');
+      st.innerText = '✅ সিঙ্ক সম্পন্ন: ' + ((res && res.orderId) || tempOrderId);
+    }).catch(function(err) {
+      pendingBackgroundSaves = Math.max(0, pendingBackgroundSaves - 1);
+      setBgBadge('error', '⚠️ Sync failed');
+      st.style.color = '#dc2626';
+      st.innerText = '⚠️ Sheet Sync Error: ' + err.message;
+    });
   }
 
   function renderSalesReportData(rep) {
@@ -1910,7 +1904,7 @@ async function callGasApi(action, payload) {
 
     const st = document.getElementById('menuAdminStatus');
     const btn = document.getElementById('saveMenuModalBtn');
-    st.style.color = '#0284c7';
+    st.style.color = '#16a34a';
     st.innerText = 'Google Sheet-এ সেভ হচ্ছে...';
     btn.disabled = true;
 
@@ -2051,7 +2045,7 @@ async function callGasApi(action, payload) {
     if (!qty || qty <= 0) { st.style.color = '#dc2626'; st.innerText = '⚠️ সঠিক পরিমাণ দিন!'; return; }
 
     document.getElementById('qty').value = '';
-    st.style.color = '#0284c7';
+    st.style.color = '#16a34a';
     st.innerText = '✅ সেভ হয়েছে! (ব্যাকগ্রাউন্ডে আপডেট হচ্ছে...)';
     const tbody = document.getElementById('tableBody');
     tbody.innerHTML = '<tr><td><b>' + escapeHtml(b) + '</b><br><span class="badge">' + escapeHtml(t) + '</span></td><td>' + escapeHtml(prod) + '</td><td><b>' + qty + '</b> ' + escapeHtml(unit) + '</td></tr>' + tbody.innerHTML;
