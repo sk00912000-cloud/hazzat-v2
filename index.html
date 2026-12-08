@@ -1164,49 +1164,118 @@
     return '🍽️';
   }
 
+ function normalizeMenuItem(rawItem, index) {
+    const it = rawItem || {};
+    const itemName = String(it.name || it.itemName || it.menuItem || '').trim();
+    const itemCat = String(it.category || it.cat || 'Other').trim();
+    const itemPrice = Number(it.price !== undefined ? it.price : (it.priceSar || 0)) || 0;
+    return {
+      id: String(it.id || it.itemId || ('ITM-' + (index + 1))).trim(),
+      name: itemName || ('Item ' + (index + 1)),
+      category: itemCat || 'Other',
+      price: itemPrice,
+      recipe: Array.isArray(it.recipe) ? it.recipe : []
+    };
+  }
+
+  function getNormalizedMenuItems() {
+    const rawList = (posConfig && Array.isArray(posConfig.items)) ? posConfig.items : [];
+    return rawList.map(function(item, idx) {
+      return normalizeMenuItem(item, idx);
+    });
+  }
+
+  function getUniqueCategories(itemsList) {
+    const seen = {};
+    const cats = [];
+    const cfgCats = (posConfig && Array.isArray(posConfig.categories)) ? posConfig.categories : [];
+
+    cfgCats.forEach(function(c) {
+      const cleanC = String(c || '').trim();
+      if (!cleanC) return;
+      const key = cleanC.toLowerCase();
+      if (!seen[key]) {
+        seen[key] = true;
+        cats.push(cleanC);
+      }
+    });
+
+    itemsList.forEach(function(it) {
+      const cleanC = String(it.category || '').trim();
+      if (!cleanC) return;
+      const key = cleanC.toLowerCase();
+      if (!seen[key]) {
+        seen[key] = true;
+        cats.push(cleanC);
+      }
+    });
+
+    return cats;
+  }
+
   function initPosUI() {
-    const cats = ['ALL'].concat(posConfig.categories || []);
+    const normalizedItems = getNormalizedMenuItems();
+    const cats = ['ALL'].concat(getUniqueCategories(normalizedItems));
+
     document.getElementById('posCategoryList').innerHTML = cats.map(function(c) {
       const label = c === 'ALL' ? '📋 All Menu' : getCategoryIcon(c) + ' ' + c;
-      const active = activePosCategory === c ? 'active' : '';
+      const active = activePosCategory.toLowerCase() === c.toLowerCase() ? 'active' : '';
       return '<button type="button" class="cat-tile ' + active + '" onclick="selectPosCategory(\'' + c.replace(/'/g, "\\'") + '\')">' + escapeHtml(label) + '</button>';
     }).join('');
+
     renderPosMenu();
     renderCart();
   }
 
-  function selectPosCategory(cat) { activePosCategory = cat; initPosUI(); }
-
+  function selectPosCategory(cat) {
+    activePosCategory = cat;
+    initPosUI();
+  }
   function renderPosMenu() {
     const q = (document.getElementById('posSearch').value || '').trim().toLowerCase();
-    const list = (posConfig.items || []).filter(function(item) {
-      return (activePosCategory === 'ALL' || item.category === activePosCategory) &&
-             (!q || item.name.toLowerCase().indexOf(q) !== -1 || item.category.toLowerCase().indexOf(q) !== -1);
+    const items = getNormalizedMenuItems();
+
+    const list = items.filter(function(item) {
+      const catMatch = (activePosCategory === 'ALL') ||
+        (item.category.toLowerCase() === String(activePosCategory).toLowerCase());
+      const searchMatch = !q ||
+        item.name.toLowerCase().indexOf(q) !== -1 ||
+        item.category.toLowerCase().indexOf(q) !== -1;
+      return catMatch && searchMatch;
     });
+
     document.getElementById('posMenuGrid').innerHTML = list.length ? list.map(function(item) {
       return '<button type="button" class="touch-card" onclick="addToCart(\'' + escapeHtml(item.id) + '\')">' +
-        '<div><div class="tc-icon">' + getCategoryIcon(item.category) + '</div><div class="tc-name">' + escapeHtml(item.name) + '</div><div class="tc-cat">' + escapeHtml(item.category) + '</div></div>' +
-        '<div class="tc-price">' + Number(item.price).toFixed(2) + ' SAR</div></button>';
+        '<div>' +
+          '<div class="tc-icon">' + getCategoryIcon(item.category) + '</div>' +
+          '<div class="tc-name">' + escapeHtml(item.name) + '</div>' +
+          '<div class="tc-cat">' + escapeHtml(item.category) + '</div>' +
+        '</div>' +
+        '<div class="tc-price">' + item.price.toFixed(2) + ' SAR</div>' +
+      '</button>';
     }).join('') : '<div style="grid-column:1/-1; text-align:center; color:#64748b; padding:30px;">কোনো আইটেম পাওয়া যায়নি</div>';
   }
 
-  function setOrderType(type) {
-    orderType = type;
-    document.getElementById('otTakeaway').classList.toggle('active', type === 'Takeaway');
-    document.getElementById('otDriveThru').classList.toggle('active', type === 'Drive Thru');
-    document.getElementById('otDineIn').classList.toggle('active', type === 'Dine In');
-    document.getElementById('driveThruCarBox').classList.toggle('open', type === 'Drive Thru');
-  }
-
   function addToCart(itemId) {
-    const menuItem = (posConfig.items || []).find(function(i) { return i.id === itemId; });
+    const items = getNormalizedMenuItems();
+    const menuItem = items.find(function(i) { return String(i.id) === String(itemId); });
     if (!menuItem) return;
-    const found = cart.find(function(c) { return c.id === itemId; });
-    if (found) found.qty += 1;
-    else cart.push({ id: menuItem.id, name: menuItem.name.trim(), price: Number(menuItem.price), qty: 1 });
+
+    const found = cart.find(function(c) { return String(c.id) === String(itemId); });
+    if (found) {
+      found.qty += 1;
+      found.name = menuItem.name;
+      found.price = menuItem.price;
+    } else {
+      cart.push({
+        id: menuItem.id,
+        name: menuItem.name,
+        price: menuItem.price,
+        qty: 1
+      });
+    }
     renderCart();
   }
-
   function updateCartQty(itemId, delta) {
     const idx = cart.findIndex(function(c) { return c.id === itemId; });
     if (idx === -1) return;
