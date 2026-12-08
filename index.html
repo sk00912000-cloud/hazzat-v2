@@ -161,12 +161,12 @@
 
     .scroll-view { flex: 1; overflow-y: auto; padding: 16px; width: 100%; }
     .card-panel {
-      max-width: 960px; margin: 0 auto 16px; background: #ffffff; border-radius: 16px;
+      max-width: 980px; margin: 0 auto 16px; background: #ffffff; border-radius: 16px;
       padding: 18px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(0,0,0,0.03);
     }
     .card-panel.narrow { max-width: 560px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     label.fld-lbl { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-top: 10px; margin-bottom: 4px; }
     .inp { width: 100%; padding: 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13px; background: #f8fafc; }
@@ -190,9 +190,10 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #ffffff; border-radius: 16px; max-width: 400px; width: 100%;
+      background: #ffffff; border-radius: 16px; max-width: 420px; width: 100%;
       padding: 18px; box-shadow: 0 24px 48px rgba(0,0,0,0.3); max-height: 92vh; overflow-y: auto;
     }
+    .modal-card.wide { max-width: 620px; }
     .modal-title { margin: 0 0 10px; font-size: 16px; font-weight: 800; color: #0f172a; }
     .receipt-80mm {
       width: 100%; max-width: 80mm; margin: auto; font-family: 'Courier New', Courier, monospace;
@@ -359,44 +360,33 @@
     </div>
   </div>
 
-  <!-- VIEW 3: MENU ADMIN -->
+  <!-- VIEW 3: MENU & RECIPES ADMIN -->
   <div class="view-section" id="viewMenuAdmin">
     <div class="scroll-view">
       <div class="card-panel">
-        <h3 style="margin:0 0 8px; font-size:16px; font-weight:800;">🍔 Admin Menu & Recipe Manager</h3>
-        <div class="grid-3">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
           <div>
-            <label class="fld-lbl">MENU ITEM NAME</label>
-            <input type="text" id="admItemName" class="inp" placeholder="e.g. Chapati Special">
-            <input type="hidden" id="admItemId">
+            <h3 style="margin:0; font-size:16px; font-weight:800;">🍔 Menu & Recipes (POS_Menu_Recipes)</h3>
+            <p style="margin:3px 0 0; font-size:12px; color:#64748b;">নতুন আইটেম যোগ করুন বা যেকোনো আইটেমের <b>Edit</b> বাটনে ক্লিক করে নাম, দাম ও রেসিপি আপডেট করুন।</p>
           </div>
-          <div>
-            <label class="fld-lbl">CATEGORY</label>
-            <input type="text" id="admItemCat" class="inp" placeholder="Chapati">
-          </div>
-          <div>
-            <label class="fld-lbl">SELLING PRICE (SAR)</label>
-            <input type="number" id="admItemPrice" class="inp" step="any" placeholder="15">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="pill-btn btn-outline" onclick="refreshMenuAndProducts()">🔄 Sync Products</button>
+            <button type="button" class="pill-btn btn-blue" style="padding:9px 14px; font-size:12px;" onclick="openAddMenuModal()">+ Add New Item</button>
           </div>
         </div>
-        <div style="margin-top:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:12px;">🧪 Inventory Deduction Recipe (Branch Unit)</strong>
-            <button type="button" class="pill-btn btn-blue" onclick="addRecipeRow()">+ Add Ingredient</button>
-          </div>
-          <div id="recipeRowsContainer" style="margin-top:8px; display:flex; flex-direction:column; gap:8px;"></div>
-        </div>
-        <div style="display:flex; gap:8px; margin-top:12px;">
-          <button type="button" class="btn-full" style="margin-top:0;" onclick="saveMenuFromAdmin()">💾 Save Menu Item & Recipe</button>
-          <button type="button" class="pill-btn btn-outline" style="padding:0 18px;" onclick="resetMenuAdminForm()">Reset Form</button>
-        </div>
-        <div id="menuAdminStatus" style="text-align:center; font-size:12px; font-weight:700; margin-top:8px;"></div>
-      </div>
 
-      <div class="card-panel">
-        <h4 style="margin:0 0 8px; font-size:14px; font-weight:800;">📋 Current POS Menu & Recipes</h4>
+        <input type="text" id="menuAdminSearch" class="inp" placeholder="🔍 মেনু আইটেম বা রেসিপির উপকরণ খুঁজুন..." onkeyup="renderAdminMenuTable()" style="margin-bottom:8px;">
+
         <table>
-          <thead><tr><th>Item Name</th><th>Category</th><th>Price</th><th>Auto-Deduct Recipe</th><th>Edit</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Item Name</th>
+              <th>Category</th>
+              <th>Price (SAR)</th>
+              <th>Recipe (Branch Unit)</th>
+              <th style="text-align:right;">Action</th>
+            </tr>
+          </thead>
           <tbody id="admMenuTableBody"></tbody>
         </table>
       </div>
@@ -450,7 +440,47 @@
 
 <div class="bg-sync-badge" id="bgSyncBadge">Saving...</div>
 
-<!-- MODALS -->
+<!-- MODAL: ADD / EDIT MENU ITEM & RECIPE -->
+<div class="modal-backdrop" id="menuItemModal">
+  <div class="modal-card wide">
+    <h3 class="modal-title" id="menuModalTitle">🍔 Add / Edit Menu Item</h3>
+    <input type="hidden" id="admItemId">
+
+    <div class="grid-2">
+      <div>
+        <label class="fld-lbl">MENU ITEM NAME</label>
+        <input type="text" id="admItemName" class="inp" placeholder="e.g. Chapati Cheese">
+      </div>
+      <div>
+        <label class="fld-lbl">CATEGORY</label>
+        <input type="text" id="admItemCat" class="inp" list="catSuggestions" placeholder="Chapati">
+        <datalist id="catSuggestions">
+          <option value="Chapati"><option value="Cold Drinks"><option value="Hot Drinks"><option value="Desserts & Fries">
+        </datalist>
+      </div>
+    </div>
+
+    <label class="fld-lbl">SELLING PRICE (SAR)</label>
+    <input type="number" id="admItemPrice" class="inp" step="any" placeholder="15">
+
+    <div style="margin-top:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:12px;">🧪 Recipe Ingredients (Product_List & BLVD পণ্যের তালিকা থেকে)</strong>
+        <button type="button" class="pill-btn btn-blue" onclick="addRecipeRow('', '')">+ Add Ingredient</button>
+      </div>
+      <div id="recipeRowsContainer" style="margin-top:8px; display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <div id="menuAdminStatus" style="text-align:center; font-size:12px; font-weight:700; margin-top:8px;"></div>
+
+    <div class="modal-actions">
+      <button type="button" class="pill-btn btn-blue" id="saveMenuModalBtn" style="flex:1; padding:11px; font-size:12px;" onclick="saveMenuFromModal()">💾 Save Menu & Recipe</button>
+      <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px; font-size:12px;" onclick="closeModal('menuItemModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- OTHER MODALS -->
 <div class="modal-backdrop" id="cashierLoginModal">
   <div class="modal-card">
     <h3 class="modal-title">🔐 Cashier PIN Login</h3>
@@ -506,7 +536,7 @@
 
 <script>
   // এখানে আপনার Google Apps Script Web App URL বসিয়ে দিন:
-  const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx8S2N9jCAsLkaZgO5wyZFOfFERmSTsiyAkjxK_w1EnRlIe7N2GonBFI8tz0hV5SDcN/exec";
+  const GAS_WEB_APP_URL = "YOUR_WEB_APP_URL_HERE";
 
   async function callGasApi(action, payload) {
     if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === "YOUR_WEB_APP_URL_HERE") {
@@ -525,10 +555,10 @@
   }
 
   const CACHE_KEYS = {
-    APP_CFG: 'hazzat_cache_app_cfg_v1',
-    DASH_STOCK: 'hazzat_cache_dash_stock_v1',
-    RECENT_ENTRY: 'hazzat_cache_recent_entry_v1',
-    SALES_REP_PREFIX: 'hazzat_cache_sales_rep_v1_'
+    APP_CFG: 'hazzat_cache_app_cfg_v2',
+    DASH_STOCK: 'hazzat_cache_dash_stock_v2',
+    RECENT_ENTRY: 'hazzat_cache_recent_entry_v2',
+    SALES_REP_PREFIX: 'hazzat_cache_sales_rep_v2_'
   };
 
   let allProducts = [];
@@ -553,6 +583,10 @@
   document.getElementById('date').value = todayIso;
   document.getElementById('posDate').value = todayIso;
   document.getElementById('repDate').value = todayIso;
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
   function setBgBadge(state, text) {
     const el = document.getElementById('bgSyncBadge');
@@ -626,13 +660,13 @@
     cashierList = cfg.cashiers || [];
 
     document.getElementById('branch').innerHTML = allBranches.map(function(b) {
-      return '<option value="' + b + '">' + (b === 'Malqa' ? 'Malqa (Main)' : b) + '</option>';
+      return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b === 'Malqa' ? 'Malqa (Main)' : b) + '</option>';
     }).join('');
     document.getElementById('toBranch').innerHTML = allBranches.filter(function(b) { return b !== 'Malqa'; }).map(function(b) {
-      return '<option value="' + b + '">' + b + '</option>';
+      return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>';
     }).join('');
     document.getElementById('dashBranch').innerHTML = '<option value="ALL">All Branches</option>' +
-      allBranches.map(function(b) { return '<option value="' + b + '">' + b + '</option>'; }).join('');
+      allBranches.map(function(b) { return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>'; }).join('');
 
     const posSelect = document.getElementById('posBranch');
     posSelect.innerHTML = ['BLVD.1', 'BLVD.2'].map(function(b) { return '<option value="' + b + '">' + b + '</option>'; }).join('');
@@ -651,7 +685,9 @@
     applyBranchLock();
     initPosUI();
     populateCashierDropdown();
-    if (!document.getElementById('recipeRowsContainer').children.length) resetMenuAdminForm();
+    if (document.getElementById('viewMenuAdmin').classList.contains('active')) {
+      renderAdminMenuTable();
+    }
   }
 
   async function initApp() {
@@ -669,6 +705,18 @@
       setBgBadge('error', '⚠️ ' + e.message);
     }
     loadData(true);
+  }
+
+  async function refreshMenuAndProducts() {
+    setBgBadge('saving', '⏳ Syncing menu & products...');
+    try {
+      const cfg = await callGasApi('getAppConfig');
+      writeCache(CACHE_KEYS.APP_CFG, cfg);
+      applyAppConfig(cfg);
+      setBgBadge('saved', 'Synced ✓');
+    } catch (e) {
+      setBgBadge('error', '⚠️ ' + e.message);
+    }
   }
 
   function toggleBranchLock() {
@@ -693,10 +741,10 @@
     const effectiveInvLock = lockedBranch ? mapToInventoryBranch(lockedBranch) : "";
 
     if (effectiveInvLock && allBranches.indexOf(effectiveInvLock) !== -1) {
-      bSelect.innerHTML = '<option value="' + effectiveInvLock + '">' + effectiveInvLock + '</option>';
+      bSelect.innerHTML = '<option value="' + escapeHtml(effectiveInvLock) + '">' + escapeHtml(effectiveInvLock) + '</option>';
       bSelect.value = effectiveInvLock;
       bSelect.disabled = true;
-      dSelect.innerHTML = '<option value="' + effectiveInvLock + '">' + effectiveInvLock + '</option>';
+      dSelect.innerHTML = '<option value="' + escapeHtml(effectiveInvLock) + '">' + escapeHtml(effectiveInvLock) + '</option>';
       dSelect.value = effectiveInvLock;
       dSelect.disabled = true;
       lockBtn.innerText = "🔓 Locked";
@@ -707,14 +755,14 @@
 
   function populateCashierDropdown() {
     document.getElementById('loginCashierSelect').innerHTML = cashierList.map(function(c) {
-      return '<option value="' + c.name + '">' + c.name + ' (' + c.role + ')</option>';
+      return '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + ' (' + escapeHtml(c.role) + ')</option>';
     }).join('');
   }
 
   function updateCashierBadge() {
     const badge = document.getElementById('cashierBadge');
     badge.innerHTML = (currentCashier && currentCashier.name)
-      ? '👤 ' + currentCashier.name + ' <span style="color:#60a5fa;">(' + currentCashier.role + ')</span>'
+      ? '👤 ' + escapeHtml(currentCashier.name) + ' <span style="color:#60a5fa;">(' + escapeHtml(currentCashier.role) + ')</span>'
       : '👤 Not Logged In';
   }
 
@@ -785,11 +833,11 @@
       const badge = document.getElementById('shiftBadge');
       const btn = document.getElementById('shiftActionBtn');
       if (activeShift.isOpen) {
-        badge.innerHTML = '🟢 Shift Open (' + activeShift.branch + ') • Open Cash: ' + activeShift.openingCash + ' SAR';
+        badge.innerHTML = '🟢 Shift Open (' + escapeHtml(activeShift.branch) + ') • Open Cash: ' + activeShift.openingCash + ' SAR';
         btn.innerText = '🔒 Shift Close';
         btn.style.background = '#dc2626';
       } else {
-        badge.innerHTML = '🔴 Shift Closed (' + br + ')';
+        badge.innerHTML = '🔴 Shift Closed (' + escapeHtml(br) + ')';
         btn.innerText = '🟢 Shift Open';
         btn.style.background = '#2563eb';
       }
@@ -805,14 +853,14 @@
 
     if (!activeShift.isOpen) {
       document.getElementById('shiftModalTitle').innerText = '🟢 Open New Shift (' + br + ')';
-      body.innerHTML = '<p style="font-size:12px; color:#475569; margin:0 0 8px;">Cashier: <b>' + currentCashier.name + '</b></p>' +
+      body.innerHTML = '<p style="font-size:12px; color:#475569; margin:0 0 8px;">Cashier: <b>' + escapeHtml(currentCashier.name) + '</b></p>' +
         '<label class="fld-lbl">OPENING CASH IN DRAWER (SAR)</label><input type="number" id="shiftOpeningCash" class="inp" value="0" min="0" step="any">';
       actions.innerHTML = '<button type="button" class="pill-btn btn-blue" style="flex:1; padding:11px;" onclick="submitOpenShift()">Start Shift</button>' +
         '<button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px;" onclick="closeModal(\'shiftModal\')">Cancel</button>';
     } else {
       document.getElementById('shiftModalTitle').innerText = '🔒 Close Shift & Z-Report (' + activeShift.branch + ')';
       body.innerHTML = '<div style="font-size:12px; background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">' +
-        '<div>Shift ID: <b>' + activeShift.shiftId + '</b></div><div>Opened At: <b>' + activeShift.openedAt + '</b></div>' +
+        '<div>Shift ID: <b>' + escapeHtml(activeShift.shiftId) + '</b></div><div>Opened At: <b>' + escapeHtml(activeShift.openedAt) + '</b></div>' +
         '<div>Opening Cash: <b>' + Number(activeShift.openingCash).toFixed(2) + ' SAR</b></div></div>' +
         '<label class="fld-lbl">ACTUAL CLOSING CASH COUNTED (SAR)</label><input type="number" id="shiftClosingCash" class="inp" placeholder="0.00" min="0" step="any">';
       actions.innerHTML = '<button type="button" class="pill-btn btn-danger" style="flex:1; padding:11px;" onclick="submitCloseShift()">Close Shift & Print Z-Report</button>' +
@@ -893,7 +941,7 @@
     document.getElementById('posCategoryList').innerHTML = cats.map(function(c) {
       const label = c === 'ALL' ? '📋 All Menu' : getCategoryIcon(c) + ' ' + c;
       const active = activePosCategory === c ? 'active' : '';
-      return '<button type="button" class="cat-tile ' + active + '" onclick="selectPosCategory(\'' + c.replace(/'/g, "\\'") + '\')">' + label + '</button>';
+      return '<button type="button" class="cat-tile ' + active + '" onclick="selectPosCategory(\'' + c.replace(/'/g, "\\'") + '\')">' + escapeHtml(label) + '</button>';
     }).join('');
     renderPosMenu();
     renderCart();
@@ -908,8 +956,8 @@
              (!q || item.name.toLowerCase().indexOf(q) !== -1 || item.category.toLowerCase().indexOf(q) !== -1);
     });
     document.getElementById('posMenuGrid').innerHTML = list.length ? list.map(function(item) {
-      return '<button type="button" class="touch-card" onclick="addToCart(\'' + item.id + '\')">' +
-        '<div><div class="tc-icon">' + getCategoryIcon(item.category) + '</div><div class="tc-name">' + item.name + '</div><div class="tc-cat">' + item.category + '</div></div>' +
+      return '<button type="button" class="touch-card" onclick="addToCart(\'' + escapeHtml(item.id) + '\')">' +
+        '<div><div class="tc-icon">' + getCategoryIcon(item.category) + '</div><div class="tc-name">' + escapeHtml(item.name) + '</div><div class="tc-cat">' + escapeHtml(item.category) + '</div></div>' +
         '<div class="tc-price">' + Number(item.price).toFixed(2) + ' SAR</div></button>';
     }).join('') : '<div style="grid-column:1/-1; text-align:center; color:#64748b; padding:30px;">কোনো আইটেম পাওয়া যায়নি</div>';
   }
@@ -967,12 +1015,12 @@
     listEl.innerHTML = !cart.length
       ? '<div style="text-align:center; color:#64748b; font-size:12px; padding:30px 10px;">কার্ট খালি—বাম পাশ থেকে আইটেম টাচ করুন</div>'
       : cart.map(function(entry) {
-          return '<div class="cart-item"><div class="ci-info"><div class="ci-name">' + entry.name + '</div>' +
+          return '<div class="cart-item"><div class="ci-info"><div class="ci-name">' + escapeHtml(entry.name) + '</div>' +
             '<div class="ci-sub">' + entry.price.toFixed(2) + ' × ' + entry.qty + ' = <b>' + (entry.price * entry.qty).toFixed(2) + ' SAR</b></div></div>' +
-            '<div class="ci-controls"><button type="button" class="q-btn" onclick="updateCartQty(\'' + entry.id + '\', -1)">-</button>' +
+            '<div class="ci-controls"><button type="button" class="q-btn" onclick="updateCartQty(\'' + escapeHtml(entry.id) + '\', -1)">-</button>' +
             '<span style="min-width:20px; text-align:center; font-weight:800; font-size:13px;">' + entry.qty + '</span>' +
-            '<button type="button" class="q-btn" onclick="updateCartQty(\'' + entry.id + '\', 1)">+</button>' +
-            '<button type="button" class="rm-btn" onclick="removeCartItem(\'' + entry.id + '\')">✕</button></div></div>';
+            '<button type="button" class="q-btn" onclick="updateCartQty(\'' + escapeHtml(entry.id) + '\', 1)">+</button>' +
+            '<button type="button" class="rm-btn" onclick="removeCartItem(\'' + escapeHtml(entry.id) + '\')">✕</button></div></div>';
         }).join('');
     document.getElementById('subTotalText').innerText = totals.subtotal.toFixed(2) + ' SAR';
     document.getElementById('discText').innerText = '- ' + totals.discount.toFixed(2) + ' SAR';
@@ -1035,7 +1083,7 @@
 
   function openOrderReceipt(order) {
     const itemsHtml = (order.items || []).map(function(it) {
-      return '<div class="r-row"><span>' + it.qty + 'x ' + it.name + '</span><span>' + Number(it.total).toFixed(2) + '</span></div>';
+      return '<div class="r-row"><span>' + it.qty + 'x ' + escapeHtml(it.name) + '</span><span>' + Number(it.total).toFixed(2) + '</span></div>';
     }).join('');
     const discLine = Number(order.discount) > 0
       ? '<div class="r-row"><span>Subtotal:</span><span>' + Number(order.subtotal || order.total).toFixed(2) + '</span></div>' +
@@ -1044,10 +1092,10 @@
     document.getElementById('receiptPrintArea').innerHTML =
       '<div class="r-center r-bold" style="font-size:15px;">Hazzat Chapati</div>' +
       '<div class="r-center" style="font-size:11px;">Branch: ' + order.branch + ' | Order #: ' + order.orderId + '</div>' +
-      '<div class="r-center" style="font-size:11px;">Cashier: ' + (order.cashier || '-') + ' | ' + order.date + ' ' + (order.time || '') + '</div>' +
+      '<div class="r-center" style="font-size:11px;">Cashier: ' + escapeHtml(order.cashier || '-') + ' | ' + order.date + ' ' + (order.time || '') + '</div>' +
       '<div class="r-hr"></div>' + itemsHtml + '<div class="r-hr"></div>' + discLine +
       '<div class="r-row r-bold" style="font-size:14px;"><span>TOTAL</span><span>' + Number(order.total).toFixed(2) + ' SAR</span></div>' +
-      '<div class="r-row" style="font-size:11px;"><span>Payment:</span><span>' + order.paymentMethod + '</span></div>' +
+      '<div class="r-row" style="font-size:11px;"><span>Payment:</span><span>' + escapeHtml(order.paymentMethod) + '</span></div>' +
       '<div class="r-hr"></div><div class="r-center" style="font-size:11px;">Thank you for visiting!</div>';
     openModal('receiptModal');
   }
@@ -1061,17 +1109,17 @@
 
     const iRows = (rep && rep.itemSummary) || [];
     document.getElementById('repItemsBody').innerHTML = iRows.length ? iRows.map(function(it) {
-      return '<tr><td><b>' + it.name + '</b></td><td>' + it.category + '</td><td style="text-align:right; font-weight:700;">' + it.qty + '</td><td style="text-align:right; font-weight:700;">' + Number(it.revenue).toFixed(2) + ' SAR</td></tr>';
+      return '<tr><td><b>' + escapeHtml(it.name) + '</b></td><td>' + escapeHtml(it.category) + '</td><td style="text-align:right; font-weight:700;">' + it.qty + '</td><td style="text-align:right; font-weight:700;">' + Number(it.revenue).toFixed(2) + ' SAR</td></tr>';
     }).join('') : '<tr><td colspan="4" style="text-align:center; color:#64748b;">কোনো আইটেম সেল ডাটা নেই</td></tr>';
 
     lastReportOrders = (rep && rep.orders) || [];
     document.getElementById('repOrdersBody').innerHTML = lastReportOrders.length ? lastReportOrders.map(function(o, idx) {
       const isRet = (o.status || '').toLowerCase() === 'returned';
-      const statusBadge = isRet ? '<span class="badge badge-ret">Returned</span>' : '<span class="badge">' + o.branch + '</span>';
-      const retBtn = isRet ? '' : '<button class="pill-btn btn-danger" onclick="triggerOrderReturn(\'' + o.orderId + '\')">Return</button>';
-      return '<tr><td><b>' + o.orderId + '</b><br><span style="font-size:10px; color:#64748b;">' + o.date + '</span></td>' +
-        '<td>' + statusBadge + '<br><span style="font-size:11px;">👤 ' + (o.cashier || '-') + '</span></td>' +
-        '<td style="font-size:11px;">' + o.itemsSummary + '</td><td style="font-size:11px;">' + o.paymentMethod + '</td>' +
+      const statusBadge = isRet ? '<span class="badge badge-ret">Returned</span>' : '<span class="badge">' + escapeHtml(o.branch) + '</span>';
+      const retBtn = isRet ? '' : '<button class="pill-btn btn-danger" onclick="triggerOrderReturn(\'' + escapeHtml(o.orderId) + '\')">Return</button>';
+      return '<tr><td><b>' + escapeHtml(o.orderId) + '</b><br><span style="font-size:10px; color:#64748b;">' + escapeHtml(o.date) + '</span></td>' +
+        '<td>' + statusBadge + '<br><span style="font-size:11px;">👤 ' + escapeHtml(o.cashier || '-') + '</span></td>' +
+        '<td style="font-size:11px;">' + escapeHtml(o.itemsSummary) + '</td><td style="font-size:11px;">' + escapeHtml(o.paymentMethod) + '</td>' +
         '<td style="text-align:right; font-weight:800;">' + Number(o.total).toFixed(2) + ' SAR</td>' +
         '<td style="white-space:nowrap;"><button class="pill-btn btn-outline" onclick="reprintOrderByIndex(' + idx + ')">🖨️</button> ' + retBtn + '</td></tr>';
     }).join('') : '<tr><td colspan="6" style="text-align:center; color:#64748b;">কোনো অর্ডার পাওয়া যায়নি</td></tr>';
@@ -1118,57 +1166,97 @@
     }
   }
 
+  /* ==================== MENU & RECIPES MODAL + TABLE ==================== */
+  function buildProductOptionsHtml(selectedProd) {
+    const target = (selectedProd || '').trim().toLowerCase();
+    const seen = {};
+    let html = '<option value="">-- Select Product (Product_List / BLVD) --</option>';
+
+    allProducts.forEach(function(p) {
+      const cleanP = (p.name || '').trim();
+      if (!cleanP) return;
+      const key = cleanP.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      const sel = (target && key === target) ? 'selected' : '';
+      const unitLabel = p.branchUnit ? ' (' + p.branchUnit + ')' : '';
+      html += '<option value="' + escapeHtml(cleanP) + '" ' + sel + '>' + escapeHtml(cleanP + unitLabel) + '</option>';
+    });
+
+    if (target && !seen[target]) {
+      html += '<option value="' + escapeHtml(selectedProd.trim()) + '" selected>' + escapeHtml(selectedProd.trim()) + '</option>';
+    }
+    return html;
+  }
+
   function addRecipeRow(prodVal, qtyVal) {
     const container = document.getElementById('recipeRowsContainer');
     const row = document.createElement('div');
     row.className = 'grid-3';
     row.style.alignItems = 'center';
-    const optionsHtml = '<option value="">-- Select Inventory Product --</option>' +
-      allProducts.map(function(p) {
-        const cleanP = (p.name || '').trim();
-        const sel = (prodVal && cleanP.toLowerCase() === prodVal.trim().toLowerCase()) ? 'selected' : '';
-        return '<option value="' + cleanP + '" ' + sel + '>' + cleanP + ' (' + p.branchUnit + ')</option>';
-      }).join('');
-    row.innerHTML = '<select class="inp rec-prod">' + optionsHtml + '</select>' +
-      '<input type="number" class="inp rec-qty" step="any" placeholder="Qty (Branch Unit)" value="' + (qtyVal || '') + '">' +
+    row.innerHTML =
+      '<select class="inp rec-prod">' + buildProductOptionsHtml(prodVal) + '</select>' +
+      '<input type="number" class="inp rec-qty" step="any" placeholder="Qty (Branch Unit)" value="' + (qtyVal !== undefined && qtyVal !== null && qtyVal !== '' ? escapeHtml(qtyVal) : '') + '">' +
       '<button type="button" class="pill-btn btn-danger" style="padding:10px;" onclick="this.parentElement.remove()">Remove</button>';
     container.appendChild(row);
   }
 
-  function resetMenuAdminForm() {
+  function openAddMenuModal() {
+    document.getElementById('menuModalTitle').innerText = '➕ Add New Menu Item & Recipe';
     document.getElementById('admItemId').value = '';
     document.getElementById('admItemName').value = '';
     document.getElementById('admItemCat').value = 'Chapati';
     document.getElementById('admItemPrice').value = '';
+    document.getElementById('menuAdminStatus').innerText = '';
     document.getElementById('recipeRowsContainer').innerHTML = '';
     addRecipeRow('', '');
+    openModal('menuItemModal');
   }
 
-  function editMenuItemInForm(itemId) {
-    const item = (posConfig.items || []).find(function(i) { return i.id === itemId; });
-    if (!item) return;
-    document.getElementById('admItemId').value = item.id;
+  function openEditMenuModal(itemId) {
+    const item = (posConfig.items || []).find(function(i) { return String(i.id) === String(itemId); });
+    if (!item) {
+      alert('আইটেমটি খুঁজে পাওয়া যায়নি!');
+      return;
+    }
+    document.getElementById('menuModalTitle').innerText = '✏️ Edit Menu Item: ' + item.name;
+    document.getElementById('admItemId').value = item.id || '';
     document.getElementById('admItemName').value = (item.name || '').trim();
     document.getElementById('admItemCat').value = (item.category || '').trim();
     document.getElementById('admItemPrice').value = item.price;
+    document.getElementById('menuAdminStatus').innerText = '';
+
     const container = document.getElementById('recipeRowsContainer');
     container.innerHTML = '';
-    if (item.recipe && item.recipe.length) item.recipe.forEach(function(r) { addRecipeRow((r.product || '').trim(), r.qty); });
-    else addRecipeRow('', '');
+    if (item.recipe && item.recipe.length) {
+      item.recipe.forEach(function(r) {
+        addRecipeRow((r.product || '').trim(), r.qty);
+      });
+    } else {
+      addRecipeRow('', '');
+    }
+    openModal('menuItemModal');
   }
 
-  async function saveMenuFromAdmin() {
+  async function saveMenuFromModal() {
     const pin = prompt('মেনু ও রেসিপি সেভ করতে Admin PIN দিন:');
     if (!pin) return;
+
     const recipe = [];
     document.querySelectorAll('#recipeRowsContainer > div').forEach(function(row) {
       const p = (row.querySelector('.rec-prod').value || '').trim();
       const q = Number(row.querySelector('.rec-qty').value);
-      if (p && q > 0) recipe.push({ product: p, qty: q });
+      if (p && !isNaN(q) && q > 0) {
+        recipe.push({ product: p, qty: q });
+      }
     });
+
     const st = document.getElementById('menuAdminStatus');
+    const btn = document.getElementById('saveMenuModalBtn');
     st.style.color = '#2563eb';
-    st.innerText = 'সেভ হচ্ছে...';
+    st.innerText = 'Google Sheet-এ সেভ হচ্ছে...';
+    btn.disabled = true;
+
     try {
       posConfig = await callGasApi('savePosMenuItem', {
         id: (document.getElementById('admItemId').value || '').trim(),
@@ -1178,28 +1266,50 @@
         recipe: recipe,
         adminPin: pin
       });
+
+      const existingCfg = readCache(CACHE_KEYS.APP_CFG);
+      if (existingCfg) {
+        existingCfg.posConfig = posConfig;
+        writeCache(CACHE_KEYS.APP_CFG, existingCfg);
+      }
+
       initPosUI();
       renderAdminMenuTable();
-      resetMenuAdminForm();
-      st.style.color = '#16a34a';
-      st.innerText = '✅ মেনু ও রেসিপি সফলভাবে আপডেট হয়েছে!';
+      closeModal('menuItemModal');
+      setBgBadge('saved', 'Menu Saved ✓');
     } catch (err) {
       st.style.color = '#dc2626';
       st.innerText = '❌ ' + err.message;
+    } finally {
+      btn.disabled = false;
     }
   }
 
   function renderAdminMenuTable() {
-    document.getElementById('admMenuTableBody').innerHTML = (posConfig.items || []).map(function(it) {
+    const q = ((document.getElementById('menuAdminSearch') && document.getElementById('menuAdminSearch').value) || '').trim().toLowerCase();
+    const list = (posConfig.items || []).filter(function(it) {
+      if (!q) return true;
+      const inName = (it.name || '').toLowerCase().indexOf(q) !== -1;
+      const inCat = (it.category || '').toLowerCase().indexOf(q) !== -1;
+      const inRec = (it.recipe || []).some(function(r) { return (r.product || '').toLowerCase().indexOf(q) !== -1; });
+      return inName || inCat || inRec;
+    });
+
+    document.getElementById('admMenuTableBody').innerHTML = list.length ? list.map(function(it) {
       const recStr = (it.recipe && it.recipe.length)
-        ? it.recipe.map(function(r) { return (r.product || '').trim() + ' (' + r.qty + ')'; }).join(', ')
+        ? it.recipe.map(function(r) { return escapeHtml((r.product || '').trim()) + ' <b>(' + r.qty + ')</b>'; }).join(', ')
         : '<span style="color:#94a3b8;">No stock deduction</span>';
-      return '<tr><td><b>' + (it.name || '').trim() + '</b></td><td><span class="badge">' + (it.category || '').trim() + '</span></td>' +
-        '<td style="font-weight:700;">' + Number(it.price).toFixed(2) + ' SAR</td><td style="font-size:11px;">' + recStr + '</td>' +
-        '<td><button class="pill-btn btn-outline" onclick="editMenuItemInForm(\'' + it.id + '\')">✏️ Edit</button></td></tr>';
-    }).join('');
+      return '<tr>' +
+        '<td><b>' + escapeHtml((it.name || '').trim()) + '</b></td>' +
+        '<td><span class="badge">' + escapeHtml((it.category || '').trim()) + '</span></td>' +
+        '<td style="font-weight:700;">' + Number(it.price).toFixed(2) + ' SAR</td>' +
+        '<td style="font-size:11px;">' + recStr + '</td>' +
+        '<td style="text-align:right; white-space:nowrap;"><button type="button" class="pill-btn btn-outline" onclick="openEditMenuModal(\'' + escapeHtml(String(it.id)) + '\')">✏️ Edit</button></td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="5" style="text-align:center; color:#64748b;">কোনো মেনু আইটেম পাওয়া যায়নি</td></tr>';
   }
 
+  /* ==================== DATA ENTRY & LIVE STOCK ==================== */
   function onBranchChange() { updateEntryTypes(); updateProducts(); }
 
   async function loadDashboard(forceRefresh) {
@@ -1222,7 +1332,7 @@
       return (bF === 'ALL' || i.branch === bF) && (cF === 'ALL' || i.category === cF) && (!s || i.product.toLowerCase().indexOf(s) !== -1);
     });
     document.getElementById('dashBody').innerHTML = list.length ? list.map(function(i) {
-      return '<tr><td><b>' + i.product + '</b></td><td><span class="badge">' + i.branch + '</span></td><td style="text-align:right;"><span class="' + (i.net <= 0 ? 'stock-low' : 'stock-ok') + '">' + i.net + ' ' + i.unit + '</span></td></tr>';
+      return '<tr><td><b>' + escapeHtml(i.product) + '</b></td><td><span class="badge">' + escapeHtml(i.branch) + '</span></td><td style="text-align:right;"><span class="' + (i.net <= 0 ? 'stock-low' : 'stock-ok') + '">' + i.net + ' ' + escapeHtml(i.unit) + '</span></td></tr>';
     }).join('') : '<tr><td colspan="3" style="text-align:center;">কোনো ডাটা নেই</td></tr>';
   }
 
@@ -1236,7 +1346,7 @@
       return allowed === 'ALL' || allowed === '' || allowed.toLowerCase().indexOf(b) !== -1;
     });
     document.getElementById('product').innerHTML = list.map(function(i) {
-      return '<option value="' + i.name + '" data-main="' + i.mainUnit + '" data-branch="' + i.branchUnit + '">' + i.name + '</option>';
+      return '<option value="' + escapeHtml(i.name) + '" data-main="' + escapeHtml(i.mainUnit) + '" data-branch="' + escapeHtml(i.branchUnit) + '">' + escapeHtml(i.name) + '</option>';
     }).join('');
     autoSelectUnit();
   }
@@ -1277,7 +1387,7 @@
     st.style.color = '#16a34a';
     st.innerText = '✅ সেভ হয়েছে! (ব্যাকগ্রাউন্ডে আপডেট হচ্ছে...)';
     const tbody = document.getElementById('tableBody');
-    tbody.innerHTML = '<tr><td><b>' + b + '</b><br><span class="badge">' + t + '</span></td><td>' + prod + '</td><td><b>' + qty + '</b> ' + unit + '</td></tr>' + tbody.innerHTML;
+    tbody.innerHTML = '<tr><td><b>' + escapeHtml(b) + '</b><br><span class="badge">' + escapeHtml(t) + '</span></td><td>' + escapeHtml(prod) + '</td><td><b>' + qty + '</b> ' + escapeHtml(unit) + '</td></tr>' + tbody.innerHTML;
 
     pendingBackgroundSaves++;
     setBgBadge('saving', '⏳ Saving inventory...');
@@ -1299,7 +1409,7 @@
     const filterBr = lockedBranch ? mapToInventoryBranch(lockedBranch) : "";
     const filteredRows = filterBr ? rows.filter(function(r) { return r[1] === filterBr; }) : rows;
     document.getElementById('tableBody').innerHTML = filteredRows.map(function(r) {
-      return '<tr><td><b>' + r[1] + '</b><br><span class="badge">' + r[3] + '</span></td><td>' + r[4] + '</td><td><b>' + r[5] + '</b> ' + r[6] + '</td></tr>';
+      return '<tr><td><b>' + escapeHtml(r[1]) + '</b><br><span class="badge">' + escapeHtml(r[3]) + '</span></td><td>' + escapeHtml(r[4]) + '</td><td><b>' + escapeHtml(r[5]) + '</b> ' + escapeHtml(r[6]) + '</td></tr>';
     }).join('');
   }
 
