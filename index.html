@@ -707,7 +707,7 @@
   };
 
   async function callGasApi(action, payload) {
-    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === "YOUR_WEB_APP_URL_HERE") {
+    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === "https://script.google.com/macros/s/AKfycbx8S2N9jCAsLkaZgO5wyZFOfFERmSTsiyAkjxK_w1EnRlIe7N2GonBFI8tz0hV5SDcN/exec") {
       throw new Error("GAS_WEB_APP_URL সেট করা হয়নি!");
     }
     const resp = await fetch(GAS_WEB_APP_URL, {
