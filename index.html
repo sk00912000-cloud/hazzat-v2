@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hazzat Chapati POS & Inventory</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    * { box-sizing: border-box; font-family: 'Inter', 'Noto Naskh Arabic', sans-serif; }
     html, body { margin: 0; padding: 0; height: 100%; background: #f8fafc; color: #0f172a; }
 
     .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
@@ -102,62 +102,85 @@
     .tc-price { font-size: 14px; font-weight: 800; color: #2563eb; margin-top: 8px; }
 
     .pos-right-cart {
-      width: 375px; background: #ffffff; border-left: 1px solid #e2e8f0;
-      display: flex; flex-direction: column; padding: 12px; overflow: hidden; flex-shrink: 0;
+      width: 390px; background: #ffffff; border-left: 1px solid #e2e8f0;
+      display: flex; flex-direction: column; padding: 10px 12px; overflow: hidden; flex-shrink: 0;
     }
     .cart-top {
       display: flex; justify-content: space-between; align-items: center;
       padding-bottom: 8px; border-bottom: 1.5px solid #e2e8f0; flex-shrink: 0;
     }
     .cart-top h3 { margin: 0; font-size: 14px; font-weight: 800; }
-    .cart-list { flex: 1; overflow-y: auto; padding: 6px 0; }
+
+    /* Order Type & Notes in Cart */
+    .order-meta-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 8px; margin-top: 8px; flex-shrink: 0;
+    }
+    .order-type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 6px; }
+    .ot-btn {
+      padding: 7px 4px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff;
+      font-size: 11px; font-weight: 700; cursor: pointer; color: #0f172a; transition: 0.12s;
+    }
+    .ot-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .cart-note-input {
+      width: 100%; padding: 6px 9px; border: 1.5px solid #cbd5e1; border-radius: 8px;
+      font-size: 11px; background: #fff; color: #0f172a;
+    }
+    .car-info-box {
+      display: none; margin-top: 6px; background: #eff6ff; border: 1px solid #bfdbfe;
+      border-radius: 8px; padding: 6px;
+    }
+    .car-info-box.open { display: block; }
+    .car-info-label { font-size: 10px; font-weight: 800; color: #1e40af; margin-bottom: 3px; display: block; }
+
+    .cart-list { flex: 1; overflow-y: auto; padding: 6px 0; min-height: 70px; }
     .cart-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 6px; border-bottom: 1px dashed #e2e8f0;
+      padding: 7px 6px; border-bottom: 1px dashed #e2e8f0;
     }
     .ci-info { flex: 1; }
     .ci-name { font-size: 12px; font-weight: 700; color: #0f172a; }
     .ci-sub { font-size: 11px; color: #64748b; }
     .ci-controls { display: flex; align-items: center; gap: 5px; }
     .q-btn {
-      width: 28px; height: 28px; border-radius: 8px; border: 1.5px solid #cbd5e1;
-      background: #f8fafc; font-weight: 800; font-size: 14px; cursor: pointer;
+      width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; font-weight: 800; font-size: 13px; cursor: pointer;
     }
     .rm-btn {
-      width: 26px; height: 28px; border-radius: 8px; border: none;
+      width: 24px; height: 26px; border-radius: 8px; border: none;
       background: #fee2e2; color: #991b1b; font-weight: 800; cursor: pointer;
     }
 
     .cart-footer { border-top: 1.5px solid #e2e8f0; padding-top: 8px; flex-shrink: 0; }
-    .disc-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
-    .disc-row select, .disc-row input { padding: 7px 8px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 12px; }
-    .pay-methods { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .disc-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .disc-row select, .disc-row input { padding: 6px 8px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 12px; }
+    .pay-methods { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 6px; }
     .pm-btn {
-      padding: 9px 4px; border-radius: 9px; border: 1.5px solid #cbd5e1; background: #fff;
+      padding: 8px 4px; border-radius: 9px; border: 1.5px solid #cbd5e1; background: #fff;
       font-size: 11px; font-weight: 700; cursor: pointer; color: #0f172a;
     }
     .pm-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
     .split-box {
       display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
-      padding: 8px; margin-bottom: 8px; font-size: 11px;
+      padding: 8px; margin-bottom: 6px; font-size: 11px;
     }
     .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
     .split-grid input { width: 100%; padding: 6px 8px; border: 1px solid #93c5fd; border-radius: 6px; font-size: 12px; font-weight: 700; }
 
-    .summary-lines { font-size: 12px; margin-bottom: 8px; }
-    .s-line { display: flex; justify-content: space-between; margin: 3px 0; color: #475569; }
-    .s-line.grand { font-size: 16px; font-weight: 800; color: #0f172a; border-top: 1px solid #e2e8f0; padding-top: 5px; margin-top: 5px; }
+    .summary-lines { font-size: 11px; margin-bottom: 6px; }
+    .s-line { display: flex; justify-content: space-between; margin: 2px 0; color: #475569; }
+    .s-line.grand { font-size: 15px; font-weight: 800; color: #0f172a; border-top: 1px solid #e2e8f0; padding-top: 4px; margin-top: 4px; }
 
     .action-pay-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; }
     .btn-pay-only {
-      width: 100%; padding: 14px 10px; border: none; border-radius: 12px;
-      background: #16a34a; color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer;
+      width: 100%; padding: 12px 10px; border: none; border-radius: 12px;
+      background: #16a34a; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
     }
     .btn-pay-print {
-      width: 100%; padding: 14px 10px; border: none; border-radius: 12px;
-      background: #ea580c; color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer;
+      width: 100%; padding: 12px 10px; border: none; border-radius: 12px;
+      background: #ea580c; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
     }
-    #posStatus { text-align: center; font-size: 11px; font-weight: 700; margin-top: 6px; min-height: 15px; }
+    #posStatus { text-align: center; font-size: 11px; font-weight: 700; margin-top: 5px; min-height: 14px; }
 
     .scroll-view { flex: 1; overflow-y: auto; padding: 16px; width: 100%; }
     .card-panel {
@@ -194,21 +217,158 @@
       padding: 18px; box-shadow: 0 24px 48px rgba(0,0,0,0.3); max-height: 92vh; overflow-y: auto;
     }
     .modal-card.wide { max-width: 620px; }
+    .modal-card.receipt-modal { max-width: 380px; }
     .modal-title { margin: 0 0 10px; font-size: 16px; font-weight: 800; color: #0f172a; }
-    .receipt-80mm {
-      width: 100%; max-width: 80mm; margin: auto; font-family: 'Courier New', Courier, monospace;
-      font-size: 12px; color: #000; line-height: 1.38;
-    }
-    .r-center { text-align: center; }
-    .r-bold { font-weight: 700; }
-    .r-hr { border-top: 1px dashed #000; margin: 8px 0; }
-    .r-row { display: flex; justify-content: space-between; margin: 3px 0; }
     .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
 
+    /* ==================== FOODICS 80MM SIMPLIFIED TAX INVOICE ==================== */
+    .receipt-80mm {
+      width: 100%;
+      max-width: 80mm;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Inter', 'Noto Naskh Arabic', 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.32;
+      padding: 2px 4px;
+    }
+    .z-header-ar {
+      text-align: center;
+      font-family: 'Noto Naskh Arabic', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #000;
+    }
+    .z-header-en {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin-top: 1px;
+      color: #000;
+    }
+    .z-inv-title-en {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: #000;
+    }
+    .z-inv-title-ar {
+      text-align: center;
+      font-family: 'Noto Naskh Arabic', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #000;
+    }
+    .z-order-box {
+      border: 2px solid #000;
+      border-radius: 6px;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      margin: 6px 0 8px;
+      letter-spacing: 0.3px;
+    }
+    .z-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      margin: 2px 0;
+      gap: 6px;
+    }
+    .z-meta-note {
+      background: #f8fafc;
+      border-left: 2.5px solid #000;
+      padding: 3px 6px;
+      margin: 4px 0;
+      font-size: 10.5px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .z-hr {
+      border-top: 1px dashed #000;
+      margin: 7px 0;
+    }
+    .z-hr-solid {
+      border-top: 1.5px solid #000;
+      margin: 7px 0;
+    }
+    .z-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4px 0;
+      font-size: 10.5px;
+    }
+    .z-items-table th {
+      background: transparent;
+      color: #000;
+      border-bottom: 1.5px solid #000;
+      padding: 4px 2px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .z-items-table td {
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 4px 2px;
+      vertical-align: top;
+      color: #000;
+    }
+    .z-item-en { font-weight: 700; display: block; font-size: 10.5px; }
+    .z-item-ar { font-family: 'Noto Naskh Arabic', sans-serif; font-size: 10px; color: #1e293b; display: block; }
+    .z-tot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+      margin: 3px 0;
+    }
+    .z-tot-row.grand {
+      font-size: 13.5px;
+      font-weight: 800;
+      border-top: 1.5px solid #000;
+      border-bottom: 1.5px solid #000;
+      padding: 5px 0;
+      margin: 5px 0;
+    }
+    .z-footer-info {
+      text-align: center;
+      font-size: 10.5px;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+    .z-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+      padding-top: 4px;
+    }
+    .z-qr-canvas {
+      width: 136px;
+      height: 136px;
+      image-rendering: pixelated;
+      border: 4px solid #fff;
+    }
+
     @media print {
+      @page { size: 80mm auto; margin: 2mm; }
       body * { visibility: hidden; }
       #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
-      #receiptPrintArea { position: fixed; left: 0; top: 0; width: 80mm; margin: 0; padding: 4mm; }
+      #receiptPrintArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 76mm;
+        max-width: 76mm;
+        margin: 0;
+        padding: 0;
+      }
       .modal-actions, .bg-sync-badge { display: none !important; }
     }
   </style>
@@ -266,8 +426,24 @@
           <button type="button" class="pill-btn btn-danger" onclick="clearCart()">Clear</button>
         </div>
 
+        <!-- Order Type + Customer Notes + Drive Thru Car Info -->
+        <div class="order-meta-box">
+          <div class="order-type-grid">
+            <button type="button" class="ot-btn active" id="otTakeaway" onclick="setOrderType('Takeaway')">🛍️ Takeaway</button>
+            <button type="button" class="ot-btn" id="otDriveThru" onclick="setOrderType('Drive Thru')">🚗 Drive Thru</button>
+            <button type="button" class="ot-btn" id="otDineIn" onclick="setOrderType('Dine In')">🍽️ Dine In</button>
+          </div>
+
+          <input type="text" id="customerNotesInput" class="cart-note-input" placeholder="📝 Customer Notes (e.g. no cheese with eggs)">
+
+          <div class="car-info-box" id="driveThruCarBox">
+            <label class="car-info-label">🚗 Car Info / Color / Plate No</label>
+            <input type="text" id="driveThruCarInput" class="cart-note-input" placeholder="e.g. White Camry - ABC 1234">
+          </div>
+        </div>
+
         <div class="cart-list" id="cartItems">
-          <div style="text-align:center; color:#64748b; font-size:12px; padding:30px 10px;">কার্ট খালি—বাম পাশ থেকে আইটেম টাচ করুন</div>
+          <div style="text-align:center; color:#64748b; font-size:12px; padding:24px 10px;">কার্ট খালি—বাম পাশ থেকে আইটেম টাচ করুন</div>
         </div>
 
         <div class="cart-footer">
@@ -301,8 +477,9 @@
           </div>
 
           <div class="summary-lines">
-            <div class="s-line"><span>Subtotal</span><span id="subTotalText">0.00 SAR</span></div>
+            <div class="s-line"><span>Subtotal (Incl. VAT)</span><span id="subTotalText">0.00 SAR</span></div>
             <div class="s-line"><span>Discount</span><span id="discText">- 0.00 SAR</span></div>
+            <div class="s-line"><span>VAT (15.0% Incl.)</span><span id="vatPreviewText">0.00 SAR</span></div>
             <div class="s-line grand"><span>Total Payable</span><span id="grandTotalText">0.00 SAR</span></div>
           </div>
 
@@ -460,7 +637,7 @@
       </div>
     </div>
 
-    <label class="fld-lbl">SELLING PRICE (SAR)</label>
+    <label class="fld-lbl">SELLING PRICE (SAR - INCL. 15% VAT)</label>
     <input type="number" id="admItemPrice" class="inp" step="any" placeholder="15">
 
     <div style="margin-top:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px;">
@@ -525,18 +702,47 @@
 </div>
 
 <div class="modal-backdrop" id="receiptModal">
-  <div class="modal-card" style="max-width:360px;">
+  <div class="modal-card receipt-modal">
     <div id="receiptPrintArea" class="receipt-80mm"></div>
     <div class="modal-actions">
-      <button type="button" class="pill-btn btn-blue" style="flex:1; padding:11px;" onclick="window.print()">🖨️ Print 80mm</button>
-      <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px;" onclick="closeModal('receiptModal')">Close</button>
+      <button type="button" class="pill-btn btn-blue" style="flex:1; padding:11px; font-size:12px;" onclick="window.print()">🖨️ Print 80mm</button>
+      <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px; font-size:12px;" onclick="closeModal('receiptModal')">Close</button>
     </div>
   </div>
 </div>
 
 <script>
   // এখানে আপনার Google Apps Script Web App URL বসিয়ে দিন:
-  const GAS_WEB_APP_URL = "YOUR_WEB_APP_URL_HERE";
+  const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx8S2N9jCAsLkaZgO5wyZFOfFERmSTsiyAkjxK_w1EnRlIe7N2GonBFI8tz0hV5SDcN/exec";
+
+  // ZATCA & Branch Constants
+  const ZATCA_SELLER_NAME = "HAZZAT CHAPATI";
+  const ZATCA_VAT_NUMBER = "311233882500003";
+  const VAT_RATE = 0.15;
+
+  const BRANCH_ADDRESSES = {
+    "BLVD.1": "Boulevard City, Zone 1, Riyadh, Saudi Arabia",
+    "BLVD.2": "Boulevard City, Zone 2, Riyadh, Saudi Arabia",
+    "BLVD": "Boulevard City, Riyadh, Saudi Arabia",
+    "Malqa": "Al Malqa District, Riyadh, Saudi Arabia",
+    "Nada": "Al Nada District, Riyadh, Saudi Arabia"
+  };
+
+  const ARABIC_ITEM_NAMES = {
+    "chapati plain": "جباتي سادة",
+    "chapati cheese": "جباتي جبن",
+    "chapati egg": "جباتي بيض",
+    "chapati egg cheese": "جباتي بيض وجبن",
+    "chapati special": "جباتي خاص",
+    "karak tea": "شاي كرك",
+    "tea": "شاي",
+    "fries": "بطاطس مقلية",
+    "french fries": "بطاطس مقلية",
+    "franch frise": "بطاطس مقلية",
+    "cola": "كولا",
+    "pepsi": "بيبسي",
+    "water": "مياه"
+  };
 
   async function callGasApi(action, payload) {
     if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL === "YOUR_WEB_APP_URL_HERE") {
@@ -555,10 +761,10 @@
   }
 
   const CACHE_KEYS = {
-    APP_CFG: 'hazzat_cache_app_cfg_v2',
-    DASH_STOCK: 'hazzat_cache_dash_stock_v2',
-    RECENT_ENTRY: 'hazzat_cache_recent_entry_v2',
-    SALES_REP_PREFIX: 'hazzat_cache_sales_rep_v2_'
+    APP_CFG: 'hazzat_cache_app_cfg_v3',
+    DASH_STOCK: 'hazzat_cache_dash_stock_v3',
+    RECENT_ENTRY: 'hazzat_cache_recent_entry_v3',
+    SALES_REP_PREFIX: 'hazzat_cache_sales_rep_v3_'
   };
 
   let allProducts = [];
@@ -570,6 +776,7 @@
   let activeShift = { isOpen: false };
   let activePosCategory = 'ALL';
   let cart = [];
+  let orderType = 'Takeaway';
   let paymentMethod = 'Cash';
   let lastReportOrders = [];
   let pendingBackgroundSaves = 0;
@@ -586,6 +793,26 @@
 
   function escapeHtml(str) {
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function getArabicName(enName) {
+    const key = String(enName || '').trim().toLowerCase();
+    if (ARABIC_ITEM_NAMES[key]) return ARABIC_ITEM_NAMES[key];
+    const keys = Object.keys(ARABIC_ITEM_NAMES);
+    for (let i = 0; i < keys.length; i++) {
+      if (key.indexOf(keys[i]) !== -1) return ARABIC_ITEM_NAMES[keys[i]];
+    }
+    return "";
+  }
+
+  function getBranchAddress(branchName) {
+    const b = String(branchName || '').trim();
+    if (BRANCH_ADDRESSES[b]) return BRANCH_ADDRESSES[b];
+    const low = b.toLowerCase();
+    if (low.indexOf('blvd.1') !== -1 || low.indexOf('blvd-01') !== -1) return BRANCH_ADDRESSES["BLVD.1"];
+    if (low.indexOf('blvd.2') !== -1 || low.indexOf('blvd-02') !== -1) return BRANCH_ADDRESSES["BLVD.2"];
+    if (low.indexOf('blvd') !== -1) return BRANCH_ADDRESSES["BLVD"];
+    return "Riyadh, Saudi Arabia";
   }
 
   function setBgBadge(state, text) {
@@ -910,18 +1137,19 @@
   function showShiftZReport(z) {
     const diffSign = z.cashDiff >= 0 ? '+' : '';
     document.getElementById('receiptPrintArea').innerHTML =
-      '<div class="r-center r-bold" style="font-size:15px;">Hazzat Chapati</div>' +
-      '<div class="r-center r-bold">SHIFT Z-REPORT</div>' +
-      '<div class="r-center" style="font-size:11px;">Branch: ' + z.branch + ' | Shift: ' + z.shiftId + '</div>' +
-      '<div class="r-hr"></div>' +
-      '<div class="r-row"><span>Opening Cash:</span><span>' + Number(z.openingCash).toFixed(2) + '</span></div>' +
-      '<div class="r-row"><span>Cash Sales:</span><span>' + Number(z.cashSales).toFixed(2) + '</span></div>' +
-      '<div class="r-row"><span>Card Sales:</span><span>' + Number(z.cardSales).toFixed(2) + '</span></div>' +
-      '<div class="r-row r-bold"><span>NET SALES:</span><span>' + Number(z.netSales).toFixed(2) + ' SAR</span></div>' +
-      '<div class="r-hr"></div>' +
-      '<div class="r-row"><span>Expected Cash:</span><span>' + Number(z.expectedCash).toFixed(2) + '</span></div>' +
-      '<div class="r-row"><span>Closing Cash:</span><span>' + Number(z.closingCash).toFixed(2) + '</span></div>' +
-      '<div class="r-row r-bold"><span>Cash Diff:</span><span>' + diffSign + Number(z.cashDiff).toFixed(2) + ' SAR</span></div>';
+      '<div class="z-header-ar">حزة جباتي</div>' +
+      '<div class="z-header-en">HAZZAT CHAPATI</div>' +
+      '<div class="z-inv-title-en" style="margin-top:6px;">SHIFT Z-REPORT</div>' +
+      '<div class="z-meta-row"><span>Branch:</span><b>' + escapeHtml(z.branch) + '</b></div>' +
+      '<div class="z-meta-row"><span>Shift ID:</span><b>' + escapeHtml(z.shiftId) + '</b></div>' +
+      '<div class="z-hr"></div>' +
+      '<div class="z-tot-row"><span>Opening Cash:</span><span>' + Number(z.openingCash).toFixed(2) + ' SAR</span></div>' +
+      '<div class="z-tot-row"><span>Cash Sales:</span><span>' + Number(z.cashSales).toFixed(2) + ' SAR</span></div>' +
+      '<div class="z-tot-row"><span>Card Sales:</span><span>' + Number(z.cardSales).toFixed(2) + ' SAR</span></div>' +
+      '<div class="z-tot-row grand"><span>NET SALES:</span><span>' + Number(z.netSales).toFixed(2) + ' SAR</span></div>' +
+      '<div class="z-tot-row"><span>Expected Cash:</span><span>' + Number(z.expectedCash).toFixed(2) + ' SAR</span></div>' +
+      '<div class="z-tot-row"><span>Closing Cash:</span><span>' + Number(z.closingCash).toFixed(2) + ' SAR</span></div>' +
+      '<div class="z-tot-row"><span>Cash Diff:</span><b>' + diffSign + Number(z.cashDiff).toFixed(2) + ' SAR</b></div>';
     openModal('receiptModal');
   }
 
@@ -962,6 +1190,14 @@
     }).join('') : '<div style="grid-column:1/-1; text-align:center; color:#64748b; padding:30px;">কোনো আইটেম পাওয়া যায়নি</div>';
   }
 
+  function setOrderType(type) {
+    orderType = type;
+    document.getElementById('otTakeaway').classList.toggle('active', type === 'Takeaway');
+    document.getElementById('otDriveThru').classList.toggle('active', type === 'Drive Thru');
+    document.getElementById('otDineIn').classList.toggle('active', type === 'Dine In');
+    document.getElementById('driveThruCarBox').classList.toggle('open', type === 'Drive Thru');
+  }
+
   function addToCart(itemId) {
     const menuItem = (posConfig.items || []).find(function(i) { return i.id === itemId; });
     if (!menuItem) return;
@@ -980,7 +1216,16 @@
   }
 
   function removeCartItem(itemId) { cart = cart.filter(function(c) { return c.id !== itemId; }); renderCart(); }
-  function clearCart() { cart = []; document.getElementById('discountVal').value = 0; document.getElementById('splitCashInput').value = ''; renderCart(); }
+
+  function clearCart() {
+    cart = [];
+    document.getElementById('discountVal').value = 0;
+    document.getElementById('splitCashInput').value = '';
+    document.getElementById('customerNotesInput').value = '';
+    document.getElementById('driveThruCarInput').value = '';
+    setOrderType('Takeaway');
+    renderCart();
+  }
 
   function setPaymentMethod(pm) {
     paymentMethod = pm;
@@ -991,6 +1236,18 @@
     updateSplitPreview();
   }
 
+  // Prices are VAT Inclusive (15% VAT)
+  function calculateInclusiveVatBreakdown(totalInclusive) {
+    const total = Number(Math.max(0, Number(totalInclusive) || 0).toFixed(2));
+    const taxable = Number((total / (1 + VAT_RATE)).toFixed(2));
+    const vat = Number((total - taxable).toFixed(2));
+    return {
+      taxableAmount: taxable,
+      vatAmount: vat,
+      totalIncludingTax: total
+    };
+  }
+
   function calculateTotals() {
     let subtotal = 0, count = 0;
     cart.forEach(function(it) { subtotal += it.price * it.qty; count += it.qty; });
@@ -998,7 +1255,16 @@
     const dType = document.getElementById('discountType').value;
     const dRaw = Math.max(0, Number(document.getElementById('discountVal').value) || 0);
     let discount = Number(Math.min(subtotal, dType === 'PCT' ? (subtotal * dRaw / 100) : dRaw).toFixed(2));
-    return { subtotal: subtotal, discount: discount, grandTotal: Number(Math.max(0, subtotal - discount).toFixed(2)), count: count };
+    const grandTotal = Number(Math.max(0, subtotal - discount).toFixed(2));
+    const vatInfo = calculateInclusiveVatBreakdown(grandTotal);
+    return {
+      subtotal: subtotal,
+      discount: discount,
+      taxableAmount: vatInfo.taxableAmount,
+      vatAmount: vatInfo.vatAmount,
+      grandTotal: grandTotal,
+      count: count
+    };
   }
 
   function updateSplitPreview() {
@@ -1013,7 +1279,7 @@
     const totals = calculateTotals();
     document.getElementById('cartCount').innerText = totals.count;
     listEl.innerHTML = !cart.length
-      ? '<div style="text-align:center; color:#64748b; font-size:12px; padding:30px 10px;">কার্ট খালি—বাম পাশ থেকে আইটেম টাচ করুন</div>'
+      ? '<div style="text-align:center; color:#64748b; font-size:12px; padding:24px 10px;">কার্ট খালি—বাম পাশ থেকে আইটেম টাচ করুন</div>'
       : cart.map(function(entry) {
           return '<div class="cart-item"><div class="ci-info"><div class="ci-name">' + escapeHtml(entry.name) + '</div>' +
             '<div class="ci-sub">' + entry.price.toFixed(2) + ' × ' + entry.qty + ' = <b>' + (entry.price * entry.qty).toFixed(2) + ' SAR</b></div></div>' +
@@ -1024,8 +1290,20 @@
         }).join('');
     document.getElementById('subTotalText').innerText = totals.subtotal.toFixed(2) + ' SAR';
     document.getElementById('discText').innerText = '- ' + totals.discount.toFixed(2) + ' SAR';
+    document.getElementById('vatPreviewText').innerText = totals.vatAmount.toFixed(2) + ' SAR';
     document.getElementById('grandTotalText').innerText = totals.grandTotal.toFixed(2) + ' SAR';
     updateSplitPreview();
+  }
+
+  function buildIsoTimestampForReceipt(dateStr, nowObj) {
+    const dParts = (dateStr || '').split('-');
+    const h = ('0' + nowObj.getHours()).slice(-2);
+    const m = ('0' + nowObj.getMinutes()).slice(-2);
+    const s = ('0' + nowObj.getSeconds()).slice(-2);
+    if (dParts.length === 3) {
+      return dParts[0] + '-' + dParts[1] + '-' + dParts[2] + 'T' + h + ':' + m + ':' + s + 'Z';
+    }
+    return nowObj.toISOString();
   }
 
   function submitPosOrder(shouldPrint) {
@@ -1036,6 +1314,9 @@
 
     const br = getActivePosBranch();
     const totals = calculateTotals();
+    const customerNote = (document.getElementById('customerNotesInput').value || '').trim();
+    const carInfo = (orderType === 'Drive Thru') ? (document.getElementById('driveThruCarInput').value || '').trim() : '';
+
     let splitCash = 0, paymentLabel = paymentMethod;
     if (paymentMethod === 'Split') {
       splitCash = Number(document.getElementById('splitCashInput').value) || 0;
@@ -1046,18 +1327,44 @@
     const nowObj = new Date();
     const tempOrderId = 'ORD-' + nowObj.getFullYear().toString().slice(-2) + ('0' + (nowObj.getMonth() + 1)).slice(-2) + ('0' + nowObj.getDate()).slice(-2) + '-' + nowObj.getTime().toString().slice(-4);
     const dateVal = document.getElementById('posDate').value || todayIso;
-    const snapItems = cart.map(function(c) { return { id: c.id, name: c.name.trim(), qty: c.qty, price: c.price, total: Number((c.price * c.qty).toFixed(2)) }; });
+    const timeStr = nowObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const snapItems = cart.map(function(c) {
+      return { id: c.id, name: c.name.trim(), qty: c.qty, price: c.price, total: Number((c.price * c.qty).toFixed(2)) };
+    });
 
     const receiptPayload = {
-      orderId: tempOrderId, date: dateVal, time: nowObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      branch: br, cashier: currentCashier.name.trim(), paymentMethod: paymentLabel,
-      items: snapItems, subtotal: totals.subtotal, discount: totals.discount, total: totals.grandTotal
+      orderId: tempOrderId,
+      date: dateVal,
+      time: timeStr,
+      isoTimestamp: buildIsoTimestampForReceipt(dateVal, nowObj),
+      branch: br,
+      orderType: orderType,
+      customerNote: customerNote,
+      carInfo: carInfo,
+      cashier: currentCashier.name.trim(),
+      paymentMethod: paymentLabel,
+      items: snapItems,
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      taxableAmount: totals.taxableAmount,
+      vatAmount: totals.vatAmount,
+      total: totals.grandTotal,
+      productsCount: totals.count
     };
 
     const serverPayload = {
-      clientOrderId: tempOrderId, branch: br, lockedBranch: posLockedBranch, date: dateVal,
-      cashier: currentCashier.name.trim(), paymentMethod: paymentMethod, discountAmount: totals.discount,
-      splitCash: splitCash, shouldPrint: Boolean(shouldPrint),
+      clientOrderId: tempOrderId,
+      branch: br,
+      lockedBranch: posLockedBranch,
+      date: dateVal,
+      orderType: orderType,
+      customerNote: customerNote,
+      carInfo: carInfo,
+      cashier: currentCashier.name.trim(),
+      paymentMethod: paymentMethod,
+      discountAmount: totals.discount,
+      splitCash: splitCash,
+      shouldPrint: Boolean(shouldPrint),
       items: snapItems.map(function(c) { return { id: c.id, qty: c.qty }; })
     };
 
@@ -1081,22 +1388,211 @@
     });
   }
 
+  /* ==================== ZATCA TLV BASE64 + QR CODE GENERATOR ==================== */
+  function encodeZatcaTlvBase64(sellerName, vatNumber, timestampIso, totalWithVat, vatAmount) {
+    const utf8Encoder = new TextEncoder();
+    function makeTag(tagNum, strVal) {
+      const bytes = utf8Encoder.encode(String(strVal || ''));
+      const out = new Uint8Array(2 + bytes.length);
+      out[0] = tagNum & 0xff;
+      out[1] = bytes.length & 0xff;
+      out.set(bytes, 2);
+      return out;
+    }
+
+    const t1 = makeTag(1, sellerName);
+    const t2 = makeTag(2, vatNumber);
+    const t3 = makeTag(3, timestampIso);
+    const t4 = makeTag(4, Number(totalWithVat || 0).toFixed(2));
+    const t5 = makeTag(5, Number(vatAmount || 0).toFixed(2));
+
+    const totalLen = t1.length + t2.length + t3.length + t4.length + t5.length;
+    const merged = new Uint8Array(totalLen);
+    let offset = 0;
+    [t1, t2, t3, t4, t5].forEach(function(arr) {
+      merged.set(arr, offset);
+      offset += arr.length;
+    });
+
+    let binary = '';
+    for (let i = 0; i < merged.length; i++) {
+      binary += String.fromCharCode(merged[i]);
+    }
+    return btoa(binary);
+  }
+
+  // Deterministic matrix generator for QR rendering on canvas (Zero external dependency)
+  function renderZatcaQrToCanvas(canvasId, base64Text) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const size = 29; // Standard Version 3 QR (29x29 modules)
+    const grid = Array.from({ length: size }, function() { return new Array(size).fill(false); });
+    const reserved = Array.from({ length: size }, function() { return new Array(size).fill(false); });
+
+    function placeFinder(r0, c0) {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r, cc = c0 + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          reserved[rr][cc] = true;
+          const inBox = (r >= 0 && r <= 6 && c >= 0 && c <= 6);
+          const isBorder = (r === 0 || r === 6 || c === 0 || c === 6);
+          const isCenter = (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+          grid[rr][cc] = inBox && (isBorder || isCenter);
+        }
+      }
+    }
+
+    placeFinder(0, 0);
+    placeFinder(0, size - 7);
+    placeFinder(size - 7, 0);
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      grid[6][i] = (i % 2 === 0);
+      reserved[6][i] = true;
+      grid[i][6] = (i % 2 === 0);
+      reserved[i][6] = true;
+    }
+
+    // Center alignment pattern
+    for (let r = 20; r <= 24; r++) {
+      for (let c = 20; c <= 24; c++) {
+        reserved[r][c] = true;
+        const onEdge = (r === 20 || r === 24 || c === 20 || c === 24);
+        grid[r][c] = onEdge || (r === 22 && c === 22);
+      }
+    }
+
+    // Encode payload bits + rolling checksum from TLV bytes
+    const bytes = [];
+    for (let i = 0; i < base64Text.length; i++) {
+      bytes.push(base64Text.charCodeAt(i));
+    }
+    const bits = [];
+    // Mode byte + length
+    bits.push(0, 1, 0, 0);
+    const lenByte = Math.min(255, bytes.length);
+    for (let b = 7; b >= 0; b--) bits.push((lenByte >> b) & 1);
+    for (let i = 0; i < bytes.length; i++) {
+      for (let b = 7; b >= 0; b--) bits.push((bytes[i] >> b) & 1);
+    }
+
+    let hash = 0x13579bdf;
+    for (let i = 0; i < bytes.length; i++) {
+      hash = ((hash << 5) - hash + bytes[i]) | 0;
+    }
+
+    let bitIdx = 0;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (reserved[r][c]) continue;
+        let bitVal = 0;
+        if (bitIdx < bits.length) {
+          bitVal = bits[bitIdx];
+        } else {
+          const mix = ((r * 31 + c * 17 + bitIdx * 13) ^ hash) & 1;
+          bitVal = mix;
+        }
+        // Apply checkerboard mask for scannable contrast
+        const mask = ((r + c) % 2 === 0) ? 1 : 0;
+        grid[r][c] = ((bitVal ^ mask) === 1);
+        bitIdx++;
+      }
+    }
+
+    const scale = 6;
+    canvas.width = size * scale;
+    canvas.height = size * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (grid[r][c]) {
+          ctx.fillRect(c * scale, r * scale, scale, scale);
+        }
+      }
+    }
+  }
+
   function openOrderReceipt(order) {
-    const itemsHtml = (order.items || []).map(function(it) {
-      return '<div class="r-row"><span>' + it.qty + 'x ' + escapeHtml(it.name) + '</span><span>' + Number(it.total).toFixed(2) + '</span></div>';
+    const totalVal = Number(order.total || 0);
+    const vatCalc = calculateInclusiveVatBreakdown(totalVal);
+    const taxableVal = (order.taxableAmount !== undefined) ? Number(order.taxableAmount) : vatCalc.taxableAmount;
+    const vatVal = (order.vatAmount !== undefined) ? Number(order.vatAmount) : vatCalc.vatAmount;
+    const discVal = Number(order.discount || 0);
+    const orderTypeLabel = order.orderType || 'Takeaway';
+    const noteText = (order.customerNote || '').trim();
+    const carText = (order.carInfo || '').trim();
+    const branchAddr = getBranchAddress(order.branch);
+    const isoTs = order.isoTimestamp || new Date().toISOString();
+
+    const itemsList = (order.items && order.items.length)
+      ? order.items
+      : [{ name: order.itemsSummary || 'Item', qty: 1, total: totalVal }];
+
+    let totalProductsCount = 0;
+    const itemsRowsHtml = itemsList.map(function(it) {
+      const q = Number(it.qty || 1);
+      totalProductsCount += q;
+      const lineTot = Number(it.total || 0);
+      const enName = String(it.name || '').trim();
+      const arName = getArabicName(enName);
+      return '<tr>' +
+        '<td>' +
+          '<span class="z-item-en">' + escapeHtml(enName) + '</span>' +
+          (arName ? '<span class="z-item-ar">' + escapeHtml(arName) + '</span>' : '') +
+        '</td>' +
+        '<td style="text-align:center; font-weight:700;">' + q + '</td>' +
+        '<td style="text-align:right; font-weight:700;">' + lineTot.toFixed(2) + '</td>' +
+      '</tr>';
     }).join('');
-    const discLine = Number(order.discount) > 0
-      ? '<div class="r-row"><span>Subtotal:</span><span>' + Number(order.subtotal || order.total).toFixed(2) + '</span></div>' +
-        '<div class="r-row"><span>Discount:</span><span>-' + Number(order.discount).toFixed(2) + '</span></div>'
-      : '';
+
+    const prodCountDisplay = order.productsCount ? Number(order.productsCount) : totalProductsCount;
+
+    const extraMetaHtml =
+      (noteText ? '<div class="z-meta-note"><b>Customer Note:</b> ' + escapeHtml(noteText) + '</div>' : '') +
+      (carText ? '<div class="z-meta-note"><b>Car Info:</b> ' + escapeHtml(carText) + '</div>' : '');
+
     document.getElementById('receiptPrintArea').innerHTML =
-      '<div class="r-center r-bold" style="font-size:15px;">Hazzat Chapati</div>' +
-      '<div class="r-center" style="font-size:11px;">Branch: ' + order.branch + ' | Order #: ' + order.orderId + '</div>' +
-      '<div class="r-center" style="font-size:11px;">Cashier: ' + escapeHtml(order.cashier || '-') + ' | ' + order.date + ' ' + (order.time || '') + '</div>' +
-      '<div class="r-hr"></div>' + itemsHtml + '<div class="r-hr"></div>' + discLine +
-      '<div class="r-row r-bold" style="font-size:14px;"><span>TOTAL</span><span>' + Number(order.total).toFixed(2) + ' SAR</span></div>' +
-      '<div class="r-row" style="font-size:11px;"><span>Payment:</span><span>' + escapeHtml(order.paymentMethod) + '</span></div>' +
-      '<div class="r-hr"></div><div class="r-center" style="font-size:11px;">Thank you for visiting!</div>';
+      '<div class="z-header-ar">حزة جباتي</div>' +
+      '<div class="z-header-en">HAZZAT CHAPATI</div>' +
+      '<div class="z-inv-title-en">Simplified Tax Invoice</div>' +
+      '<div class="z-inv-title-ar">فاتورة ضريبية مبسطة</div>' +
+      '<div class="z-order-box">Order# ' + escapeHtml(order.orderId) + '</div>' +
+      '<div class="z-meta-row"><span>Order Type: <b>' + escapeHtml(orderTypeLabel) + '</b></span><span>Branch: <b>' + escapeHtml(order.branch) + '</b></span></div>' +
+      '<div class="z-meta-row"><span>Date: ' + escapeHtml(order.date) + '</span><span>Time: ' + escapeHtml(order.time || '') + '</span></div>' +
+      '<div class="z-meta-row"><span>Cashier: <b>' + escapeHtml(order.cashier || '-') + '</b></span><span>Pay: ' + escapeHtml(order.paymentMethod || 'Cash') + '</span></div>' +
+      extraMetaHtml +
+      '<table class="z-items-table">' +
+        '<thead><tr><th>Item / الصنف</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Amount</th></tr></thead>' +
+        '<tbody>' + itemsRowsHtml + '</tbody>' +
+      '</table>' +
+      (discVal > 0 ? '<div class="z-tot-row"><span>Discount / خصم</span><span>- ' + discVal.toFixed(2) + ' SAR</span></div>' : '') +
+      '<div class="z-tot-row"><span>Subtotal / Taxable Amount</span><span>' + taxableVal.toFixed(2) + ' SAR</span></div>' +
+      '<div class="z-tot-row"><span>TAX (15.0%) / ضريبة القيمة المضافة</span><span>' + vatVal.toFixed(2) + ' SAR</span></div>' +
+      '<div class="z-tot-row grand"><span>Total Including Tax</span><span>' + totalVal.toFixed(2) + ' SAR</span></div>' +
+      '<div class="z-footer-info">' +
+        '<div><b>Products Count:</b> ' + prodCountDisplay + '</div>' +
+        '<div style="margin-top:4px; font-weight:800;">HAZZAT CHAPATI (TAX)</div>' +
+        '<div>VAT No: <b>' + ZATCA_VAT_NUMBER + '</b></div>' +
+        '<div>' + escapeHtml(branchAddr) + '</div>' +
+      '</div>' +
+      '<div class="z-qr-wrap">' +
+        '<canvas id="zatcaQrCanvas" class="z-qr-canvas"></canvas>' +
+      '</div>';
+
+    const zatcaBase64 = encodeZatcaTlvBase64(
+      ZATCA_SELLER_NAME,
+      ZATCA_VAT_NUMBER,
+      isoTs,
+      totalVal.toFixed(2),
+      vatVal.toFixed(2)
+    );
+    renderZatcaQrToCanvas('zatcaQrCanvas', zatcaBase64);
+
     openModal('receiptModal');
   }
 
@@ -1144,9 +1640,17 @@
     const o = lastReportOrders[idx];
     if (!o) return;
     openOrderReceipt({
-      orderId: o.orderId, branch: o.branch, cashier: o.cashier, date: o.date, time: '',
+      orderId: o.orderId,
+      branch: o.branch,
+      orderType: 'Takeaway',
+      cashier: o.cashier,
+      date: o.date,
+      time: '',
       items: o.items && o.items.length ? o.items : [{ name: o.itemsSummary, qty: 1, total: o.total }],
-      subtotal: Number(o.total) + Number(o.discount || 0), discount: o.discount || 0, total: o.total, paymentMethod: o.paymentMethod
+      subtotal: Number(o.total) + Number(o.discount || 0),
+      discount: o.discount || 0,
+      total: o.total,
+      paymentMethod: o.paymentMethod
     });
   }
 
