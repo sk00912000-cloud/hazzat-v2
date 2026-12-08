@@ -716,14 +716,12 @@ async function callGasApi(action, payload) {
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({ action: action, payload: payload || {} })
   });
-  return await resp.json();
-}
-    const json = await resp.json();
-    if (!json.ok) {
-      throw new Error(json.error || "Server error");
-    }
-    return json.data;
+  const json = await resp.json();
+  if (!json.ok) {
+    throw new Error(json.error || "Server error");
   }
+  return json.data;
+}
 
   const CACHE_KEYS = {
     APP_CFG: 'hazzat_cache_app_cfg_v5',
