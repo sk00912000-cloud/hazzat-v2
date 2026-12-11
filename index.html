@@ -671,6 +671,7 @@
     </div>
   </div>
 </div>
+
 <script>
   const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx8S2N9jCAsLkaZgO5wyZFOfFERmSTsiyAkjxK_w1EnRlIe7N2GonBFI8tz0hV5SDcN/exec";
 
@@ -1981,19 +1982,38 @@
       dashboardStock = await callGasApi('getDashboardData');
       writeCache(CACHE_KEYS.DASH_STOCK, dashboardStock);
       renderDashboard();
-    } catch (e) {}
+    } catch (e) {
+      setBgBadge('error', '⚠️ ' + (e && e.message ? e.message : 'Dashboard load error'));
+    }
   }
 
   function renderDashboard() {
     const rawBF = lockedBranch || document.getElementById('dashBranch').value;
     const bF = rawBF === 'ALL' ? 'ALL' : mapToInventoryBranch(rawBF);
     const cF = document.getElementById('dashCat').value;
-    const s = document.getElementById('dashSearch').value.toLowerCase();
-    const list = dashboardStock.filter(function(i) {
-      return (bF === 'ALL' || i.branch === bF) && (cF === 'ALL' || i.category === cF) && (!s || i.product.toLowerCase().indexOf(s) !== -1);
+    const s = (document.getElementById('dashSearch').value || '').toLowerCase();
+
+    const rowsList = Array.isArray(dashboardStock)
+      ? dashboardStock
+      : (dashboardStock && Array.isArray(dashboardStock.rows) ? dashboardStock.rows : []);
+
+    const list = rowsList.filter(function(i) {
+      const iBranch = i.branch ? mapToInventoryBranch(i.branch) : bF;
+      const iCat = i.category || 'Food';
+      const iProd = String(i.product || '');
+      const branchMatch = (bF === 'ALL') || !i.branch || (iBranch === bF);
+      return branchMatch &&
+        (cF === 'ALL' || iCat === cF) &&
+        (!s || iProd.toLowerCase().indexOf(s) !== -1);
     });
+
     document.getElementById('dashBody').innerHTML = list.length ? list.map(function(i) {
-      return '<tr><td><b>' + escapeHtml(i.product) + '</b></td><td><span class="badge">' + escapeHtml(i.branch) + '</span></td><td style="text-align:right;"><span class="' + (i.net <= 0 ? 'stock-low' : 'stock-ok') + '">' + i.net + ' ' + escapeHtml(i.unit) + '</span></td></tr>';
+      const stockVal = Number(i.netStock !== undefined ? i.netStock : (i.net || 0));
+      const unitStr = i.unit || 'Pcs';
+      const brLabel = i.branch || (bF === 'ALL' ? 'BLVD' : bF);
+      return '<tr><td><b>' + escapeHtml(i.product) + '</b></td>' +
+        '<td><span class="badge">' + escapeHtml(brLabel) + '</span></td>' +
+        '<td style="text-align:right;"><span class="' + (stockVal <= 0 ? 'stock-low' : 'stock-ok') + '">' + stockVal + ' ' + escapeHtml(unitStr) + '</span></td></tr>';
     }).join('') : '<tr><td colspan="3" style="text-align:center;">কোনো ডাটা নেই</td></tr>';
   }
 
@@ -2058,20 +2078,63 @@
     }).then(function() {
       pendingBackgroundSaves = Math.max(0, pendingBackgroundSaves - 1);
       if (pendingBackgroundSaves === 0) setBgBadge('saved', 'Saved ✓');
+      try { localStorage.removeItem(CACHE_KEYS.DASH_STOCK); } catch (e) {}
       loadData(true);
-    }).catch(function() {
+      if (document.getElementById('viewDash').classList.contains('active')) {
+        loadDashboard(true);
+      }
+    }).catch(function(err) {
       pendingBackgroundSaves = Math.max(0, pendingBackgroundSaves - 1);
-      setBgBadge('error', '⚠️ Save error');
+      setBgBadge('error', '⚠️ ' + (err && err.message ? err.message : 'Save error'));
     });
   }
 
   function renderRecentRows(rows) {
-    if (!rows || !rows.length) return;
+    if (!Array.isArray(rows) || !rows.length) {
+      document.getElementById('tableBody').innerHTML = '';
+      return;
+    }
     const filterBr = lockedBranch ? mapToInventoryBranch(lockedBranch) : "";
-    const filteredRows = filterBr ? rows.filter(function(r) { return r[1] === filterBr; }) : rows;
+    const filteredRows = filterBr
+      ? rows.filter(function(r) { return mapToInventoryBranch(r.branch || '') === filterBr; })
+      : rows;
+
     document.getElementById('tableBody').innerHTML = filteredRows.map(function(r) {
-      return '<tr><td><b>' + escapeHtml(r[1]) + '</b><br><span class="badge">' + escapeHtml(r[3]) + '</span></td><td>' + escapeHtml(r[4]) + '</td><td><b>' + escapeHtml(r[5]) + '</b> ' + escapeHtml(r[6]) + '</td></tr>';
+      const brVal = r.branch || '';
+      const tpVal = r.type || '';
+      const prVal = r.product || '';
+      const qtVal = r.qty !== undefined ? r.qty : 0;
+      const unVal = r.unit || '';
+      const rowNum = Number(r.rowNumber) || 0;
+      const delBtn = rowNum >= 2
+        ? ' <button type="button" class="pill-btn btn-danger" style="padding:3px 7px; font-size:10px;" onclick="deleteRecentRow(' + rowNum + ')">✕</button>'
+        : '';
+
+      return '<tr>' +
+        '<td><b>' + escapeHtml(brVal) + '</b><br><span class="badge">' + escapeHtml(tpVal) + '</span></td>' +
+        '<td>' + escapeHtml(prVal) + '</td>' +
+        '<td style="white-space:nowrap;"><b>' + escapeHtml(qtVal) + '</b> ' + escapeHtml(unVal) + delBtn + '</td>' +
+      '</tr>';
     }).join('');
+  }
+
+  async function deleteRecentRow(rowNumber) {
+    if (!rowNumber || rowNumber < 2) return;
+    if (!confirm('Row #' + rowNumber + ' ডিলিট করতে চান? Received হলে BLVD শিটের Received কলাম থেকেও বিয়োগ হবে।')) return;
+
+    setBgBadge('saving', '⏳ Deleting row #' + rowNumber + '...');
+    try {
+      await callGasApi('deleteInventoryEntryByRow', { rowNumber: rowNumber });
+      try { localStorage.removeItem(CACHE_KEYS.DASH_STOCK); } catch (e) {}
+      setBgBadge('saved', 'Deleted & Synced ✓');
+      await loadData(true);
+      if (document.getElementById('viewDash').classList.contains('active')) {
+        loadDashboard(true);
+      }
+    } catch (err) {
+      setBgBadge('error', '⚠️ Delete failed');
+      alert('❌ ' + err.message);
+    }
   }
 
   async function loadData(forceRefresh) {
@@ -2079,8 +2142,13 @@
     if (cached && !forceRefresh) { renderRecentRows(cached); return; }
     try {
       const rows = await callGasApi('getRecentData');
-      if (rows && rows.length) { writeCache(CACHE_KEYS.RECENT_ENTRY, rows); renderRecentRows(rows); }
-    } catch (e) {}
+      if (Array.isArray(rows)) {
+        writeCache(CACHE_KEYS.RECENT_ENTRY, rows);
+        renderRecentRows(rows);
+      }
+    } catch (e) {
+      setBgBadge('error', '⚠️ ' + (e && e.message ? e.message : 'Load error'));
+    }
   }
 
   initApp();
