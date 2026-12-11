@@ -671,7 +671,6 @@
     </div>
   </div>
 </div>
-
 <script>
   const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx8S2N9jCAsLkaZgO5wyZFOfFERmSTsiyAkjxK_w1EnRlIe7N2GonBFI8tz0hV5SDcN/exec";
 
@@ -1710,7 +1709,8 @@
       discount: totals.discount,
       total: totals.grandTotal,
       paymentMethod: paymentMethod,
-      splitCash: splitCash
+      splitCash: splitCash,
+      shouldPrint: Boolean(shouldPrint)
     };
 
     clearCart();
