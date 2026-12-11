@@ -1808,10 +1808,84 @@
     }
   }
 
+ function getProductMeta(prodName) {
+    const target = String(prodName || '').trim().toLowerCase();
+    const found = allProducts.find(function(p) {
+      return String(p.name || '').trim().toLowerCase() === target;
+    });
+    return found || { name: prodName, mainUnit: 'Carton', branchUnit: 'Pcs', category: 'Food' };
+  }
+
+  function calculateStockDeductionPreview(prodName, rawSalesQty) {
+    const qty = Number(rawSalesQty) || 0;
+    if (qty <= 0) return { deductQty: 0, stockUnit: '', hint: 'Qty দিন' };
+
+    const meta = getProductMeta(prodName);
+    const stockUnit = meta.branchUnit || meta.mainUnit || 'Pcs';
+    const nameLower = String(prodName || '').trim().toLowerCase();
+
+    // প্যাক/কার্টন থেকে ভেঙে কাটলে (যেমন 1*24, 1*40, 1*250)
+    const multMatch = nameLower.match(/1\s*\*\s*(\d+(?:\.\d+)?)/);
+    if (multMatch && qty > 1) {
+      const packSize = Number(multMatch[1]);
+      if (packSize > 1 && qty >= packSize * 0.1) {
+        const val = Number((qty / packSize).toFixed(5));
+        return { deductQty: val, stockUnit: stockUnit, hint: qty + ' ÷ ' + packSize + ' = ' + val + ' ' + stockUnit };
+      }
+    }
+
+    // গ্রাম/কেজি থেকে কাটলে (যেমন 900g 1*6 বা 1600g বা 1kg)
+    const packMatch = nameLower.match(/(\d+)\s*\*\s*(\d+)/);
+    const weightMatch = nameLower.match(/(\d+(?:\.\d+)?)\s*(g|gm|gram|grams|kg)\b/);
+    if (weightMatch && qty >= 5) {
+      let unitGrams = Number(weightMatch[1]);
+      const unitKind = weightMatch[2];
+      if (unitKind === 'kg') unitGrams = unitGrams * 1000;
+      const totalGrams = packMatch ? unitGrams * Number(packMatch[1]) : unitGrams;
+      if (totalGrams > 0) {
+        const val = Number((qty / totalGrams).toFixed(5));
+        return { deductQty: val, stockUnit: stockUnit, hint: qty + 'g ÷ ' + totalGrams + 'g = ' + val + ' ' + stockUnit };
+      }
+    }
+
+    return {
+      deductQty: qty,
+      stockUnit: stockUnit,
+      hint: 'Direct: ' + qty + ' ' + stockUnit
+    };
+  }
+
+  function refreshRecipeRowPreview(rowEl) {
+    if (!rowEl) return;
+    const prodSelect = rowEl.querySelector('.rec-prod');
+    const qtyInput = rowEl.querySelector('.rec-qty');
+    const recvBadge = rowEl.querySelector('.rec-recv-unit');
+    const prevEl = rowEl.querySelector('.rec-preview');
+
+    const prodName = (prodSelect && prodSelect.value) || '';
+    const salesQty = qtyInput ? qtyInput.value : '';
+    const meta = getProductMeta(prodName);
+
+    if (recvBadge) {
+      const mainU = meta.mainUnit || '-';
+      const brU = meta.branchUnit || 'Pcs';
+      recvBadge.innerHTML = 'Rec/Stock: <b>' + escapeHtml(brU) + '</b>' + (mainU !== brU ? ' <span style="color:#64748b;">(Main: ' + escapeHtml(mainU) + ')</span>' : '');
+    }
+
+    if (prevEl) {
+      if (!prodName) {
+        prevEl.innerHTML = '<span style="color:#64748b;">পণ্য সিলেক্ট করুন</span>';
+        return;
+      }
+      const info = calculateStockDeductionPreview(prodName, salesQty);
+      prevEl.innerHTML = 'Sales Deduct: <b>' + info.deductQty + ' ' + escapeHtml(info.stockUnit) + '</b> <span style="color:#15803d;">(' + escapeHtml(info.hint) + ')</span>';
+    }
+  }
+
   function buildProductOptionsHtml(selectedProd) {
     const target = (selectedProd || '').trim().toLowerCase();
     const seen = {};
-    let html = '<option value="">-- Select Product (Product_List / BLVD) --</option>';
+    let html = '<option value="">-- Select Product (Receive / Stock) --</option>';
 
     allProducts.forEach(function(p) {
       const cleanP = (p.name || '').trim();
@@ -1820,7 +1894,7 @@
       if (seen[key]) return;
       seen[key] = true;
       const sel = (target && key === target) ? 'selected' : '';
-      const unitLabel = p.branchUnit ? ' (' + p.branchUnit + ')' : '';
+      const unitLabel = p.branchUnit ? ' [Stock: ' + p.branchUnit + ']' : '';
       html += '<option value="' + escapeHtml(cleanP) + '" ' + sel + '>' + escapeHtml(cleanP + unitLabel) + '</option>';
     });
 
@@ -1833,13 +1907,26 @@
   function addRecipeRow(prodVal, qtyVal) {
     const container = document.getElementById('recipeRowsContainer');
     const row = document.createElement('div');
-    row.className = 'grid-3';
-    row.style.alignItems = 'center';
+    row.style.cssText = 'background:#ffffff; border:1px solid #bbf7d0; border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px;';
+
     row.innerHTML =
-      '<select class="inp rec-prod">' + buildProductOptionsHtml(prodVal) + '</select>' +
-      '<input type="number" class="inp rec-qty" step="any" placeholder="Qty (Branch Unit)" value="' + (qtyVal !== undefined && qtyVal !== null && qtyVal !== '' ? escapeHtml(qtyVal) : '') + '">' +
-      '<button type="button" class="pill-btn btn-danger" style="padding:10px;" onclick="this.parentElement.remove()">Remove</button>';
+      '<div class="grid-3" style="align-items:center; gap:8px;">' +
+        '<select class="inp rec-prod" style="margin-top:0;">' + buildProductOptionsHtml(prodVal) + '</select>' +
+        '<input type="number" class="inp rec-qty" style="margin-top:0;" step="any" placeholder="Sales Deduct Qty" value="' + (qtyVal !== undefined && qtyVal !== null && qtyVal !== '' ? escapeHtml(qtyVal) : '') + '">' +
+        '<button type="button" class="pill-btn btn-danger" style="padding:9px 10px;" onclick="this.closest(\'div[style]\').remove()">Remove</button>' +
+      '</div>' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11px; background:#f0fdf4; padding:5px 8px; border-radius:7px;">' +
+        '<span class="rec-recv-unit">Rec/Stock: <b>-</b></span>' +
+        '<span class="rec-preview">Sales Deduct: <b>0</b></span>' +
+      '</div>';
+
+    const prodEl = row.querySelector('.rec-prod');
+    const qtyEl = row.querySelector('.rec-qty');
+    prodEl.addEventListener('change', function() { refreshRecipeRowPreview(row); });
+    qtyEl.addEventListener('input', function() { refreshRecipeRowPreview(row); });
+
     container.appendChild(row);
+    refreshRecipeRowPreview(row);
   }
 
   function openAddMenuModal() {
@@ -1903,6 +1990,45 @@
       }
     });
 
+    const st = document.getElementById('menuAdminStatus');
+    const btn = document.getElementById('saveMenuModalBtn');
+    st.style.color = '#16a34a';
+    st.innerText = 'Google Sheet-এ সেভ হচ্ছে...';
+    btn.disabled = true;
+
+    try {
+      posConfig = await callGasApi('savePosMenuItem', {
+        id: itemIdVal,
+        name: itemNameVal,
+        category: (document.getElementById('admItemCat').value || '').trim(),
+        price: document.getElementById('admItemPrice').value,
+        image: imgUrlVal,
+        recipe: recipe,
+        adminPin: pin
+      });
+
+      const savedMatch = (posConfig.items || []).find(function(it) {
+        return String(it.name || '').trim().toLowerCase() === itemNameVal.toLowerCase();
+      });
+      storeItemImageUrl(itemIdVal || (savedMatch && savedMatch.id) || '', itemNameVal, imgUrlVal);
+
+      const existingCfg = readCache(CACHE_KEYS.APP_CFG);
+      if (existingCfg) {
+        existingCfg.posConfig = posConfig;
+        writeCache(CACHE_KEYS.APP_CFG, existingCfg);
+      }
+
+      initPosUI();
+      renderAdminMenuTable();
+      closeModal('menuItemModal');
+      setBgBadge('saved', 'Menu Saved ✓');
+    } catch (err) {
+      st.style.color = '#dc2626';
+      st.innerText = '❌ ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
     const st = document.getElementById('menuAdminStatus');
     const btn = document.getElementById('saveMenuModalBtn');
     st.style.color = '#16a34a';
