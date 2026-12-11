@@ -1990,46 +1990,7 @@
       }
     });
 
-    const st = document.getElementById('menuAdminStatus');
-    const btn = document.getElementById('saveMenuModalBtn');
-    st.style.color = '#16a34a';
-    st.innerText = 'Google Sheet-এ সেভ হচ্ছে...';
-    btn.disabled = true;
-
-    try {
-      posConfig = await callGasApi('savePosMenuItem', {
-        id: itemIdVal,
-        name: itemNameVal,
-        category: (document.getElementById('admItemCat').value || '').trim(),
-        price: document.getElementById('admItemPrice').value,
-        image: imgUrlVal,
-        recipe: recipe,
-        adminPin: pin
-      });
-
-      const savedMatch = (posConfig.items || []).find(function(it) {
-        return String(it.name || '').trim().toLowerCase() === itemNameVal.toLowerCase();
-      });
-      storeItemImageUrl(itemIdVal || (savedMatch && savedMatch.id) || '', itemNameVal, imgUrlVal);
-
-      const existingCfg = readCache(CACHE_KEYS.APP_CFG);
-      if (existingCfg) {
-        existingCfg.posConfig = posConfig;
-        writeCache(CACHE_KEYS.APP_CFG, existingCfg);
-      }
-
-      initPosUI();
-      renderAdminMenuTable();
-      closeModal('menuItemModal');
-      setBgBadge('saved', 'Menu Saved ✓');
-    } catch (err) {
-      st.style.color = '#dc2626';
-      st.innerText = '❌ ' + err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  }
-    const st = document.getElementById('menuAdminStatus');
+   const st = document.getElementById('menuAdminStatus');
     const btn = document.getElementById('saveMenuModalBtn');
     st.style.color = '#16a34a';
     st.innerText = 'Google Sheet-এ সেভ হচ্ছে...';
