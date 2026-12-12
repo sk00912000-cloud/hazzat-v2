@@ -2212,60 +2212,39 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
     }).join('') : '<tr><td colspan="3" style="text-align:center;">কোনো ডাটা নেই</td></tr>';
   }
 function updateProducts() {
-    const prodEl = document.getElementById('product');
-    if (!prodEl) return;
+  const prodEl = document.getElementById('product');
+  if (!prodEl) return;
 
-    const catEl = document.getElementById('category');
-    const branchEl = document.getElementById('branch');
-    const selectedCat = catEl ? String(catEl.value || '').trim().toLowerCase().replace(/[^a-z]/g, '') : '';
-    const rawBranch = lockedBranch || (branchEl ? branchEl.value : '') || '';
-    const branchKey = (typeof mapToInventoryBranch === 'function' ? mapToInventoryBranch(rawBranch) : rawBranch).toLowerCase().trim();
+  const catEl = document.getElementById('category');
+  const branchEl = document.getElementById('branch');
+  const rawCat = catEl ? String(catEl.value || '').trim().toLowerCase() : 'food';
+  const rawBranch = lockedBranch || (branchEl ? branchEl.value : '') || '';
+  const branchKey = (typeof mapToInventoryBranch === 'function' ? mapToInventoryBranch(rawBranch) : rawBranch).toLowerCase().trim();
 
-    const sourceList = Array.isArray(allProducts) ? allProducts : [];
-
-    // প্রতিটি আইটেম থেকে প্রকৃত প্রোডাক্টের নাম নিশ্চিত করা (যাতে ভুলেও 'Food' বা 'Non-Food' নাম না হয়)
-    const cleanedItems = sourceList
-      .map(function(item) {
-        if (!item || typeof item !== 'object') return null;
-        const pName = String(item.name || '').trim();
-        const pCat = String(item.category || 'Food').trim();
-        if (!pName) return null;
-        const lowerName = pName.toLowerCase().replace(/[^a-z]/g, '');
-        if (lowerName === 'food' || lowerName === 'nonfood') return null;
-        return {
-          name: pName,
-          category: pCat,
-          mainUnit: String(item.mainUnit || 'Carton').trim() || 'Carton',
-          branchUnit: String(item.branchUnit || 'Pcs').trim() || 'Pcs',
-          allowedBranches: String(item.allowedBranches || 'ALL').trim() || 'ALL'
-        };
-      })
-      .filter(Boolean);
-
-    let filtered = cleanedItems.filter(function(item) {
-      if (!selectedCat || selectedCat === 'all') return true;
-      const itemCat = item.category.toLowerCase().replace(/[^a-z]/g, '');
-      return itemCat === selectedCat;
-    });
-
-    if (branchKey) {
-      const byBranch = filtered.filter(function(item) {
-        const allowed = item.allowedBranches.toUpperCase();
-        return !allowed || allowed === 'ALL' || allowed === 'N/A' || allowed.toLowerCase().indexOf(branchKey) !== -1;
-      });
-      if (byBranch.length > 0) filtered = byBranch;
+  const list = (Array.isArray(allProducts) ? allProducts : []).filter(function(item) {
+    if (!item || !item.name) return false;
+    const nameClean = String(item.name).trim();
+    const lowerName = nameClean.toLowerCase();
+    // ক্যাটাগরি শব্দগুলোকে প্রোডাক্ট নাম হিসেবে ঢুকতে না দেওয়া
+    if (!nameClean || lowerName === 'food' || lowerName === 'non-food' || lowerName === 'nonfood') {
+      return false;
     }
 
-    if (!filtered.length && cleanedItems.length > 0) {
-      filtered = cleanedItems;
-    }
+    const itemCat = String(item.category || '').trim().toLowerCase();
+    const catMatch = !rawCat || rawCat === 'all' || itemCat === rawCat || itemCat.replace(/[^a-z]/g, '') === rawCat.replace(/[^a-z]/g, '');
+    if (!catMatch) return false;
 
-    prodEl.innerHTML = filtered.map(function(item) {
-      return '<option value="' + escapeHtml(item.name) + '" data-main="' + escapeHtml(item.mainUnit) + '" data-branch="' + escapeHtml(item.branchUnit) + '">' + escapeHtml(item.name) + '</option>';
-    }).join('');
+    const allowed = String(item.allowedBranches || 'ALL').trim().toUpperCase();
+    if (!branchKey || !allowed || allowed === 'ALL' || allowed === 'N/A') return true;
+    return allowed.toLowerCase().indexOf(branchKey) !== -1;
+  });
 
-    autoSelectUnit();
-  }
+  prodEl.innerHTML = list.map(function(item) {
+    return '<option value="' + escapeHtml(item.name) + '" data-main="' + escapeHtml(item.mainUnit || 'Carton') + '" data-branch="' + escapeHtml(item.branchUnit || 'Pcs') + '">' + escapeHtml(item.name) + '</option>';
+  }).join('');
+
+  autoSelectUnit();
+}
   function autoSelectUnit() {
     const prod = document.getElementById('product');
     const unitEl = document.getElementById('unit');
