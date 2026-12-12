@@ -2211,52 +2211,29 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
         '<td style="text-align:right;"><span class="' + (stockVal <= 0 ? 'stock-low' : 'stock-ok') + '">' + stockVal + ' ' + escapeHtml(unitStr) + '</span></td></tr>';
     }).join('') : '<tr><td colspan="3" style="text-align:center;">কোনো ডাটা নেই</td></tr>';
   }
-function updateProducts() {
-  const prodEl = document.getElementById('product');
-  if (!prodEl) return;
 
-  const catEl = document.getElementById('category');
-  const branchEl = document.getElementById('branch');
-  const rawCat = catEl ? String(catEl.value || '').trim().toLowerCase() : 'food';
-  const rawBranch = lockedBranch || (branchEl ? branchEl.value : '') || '';
-  const branchKey = (typeof mapToInventoryBranch === 'function' ? mapToInventoryBranch(rawBranch) : rawBranch).toLowerCase().trim();
+  function updateProducts() {
+    const cat = document.getElementById('category').value;
+    const rawB = lockedBranch || document.getElementById('branch').value || '';
+    const b = mapToInventoryBranch(rawB).toLowerCase();
+    const list = allProducts.filter(function(i) {
+      if (i.category.toLowerCase() !== cat.toLowerCase()) return false;
+      const allowed = (i.allowedBranches || 'ALL').toUpperCase();
+      return allowed === 'ALL' || allowed === '' || allowed.toLowerCase().indexOf(b) !== -1;
+    });
+    document.getElementById('product').innerHTML = list.map(function(i) {
+      return '<option value="' + escapeHtml(i.name) + '" data-main="' + escapeHtml(i.mainUnit) + '" data-branch="' + escapeHtml(i.branchUnit) + '">' + escapeHtml(i.name) + '</option>';
+    }).join('');
+    autoSelectUnit();
+  }
 
-  const list = (Array.isArray(allProducts) ? allProducts : []).filter(function(item) {
-    if (!item || !item.name) return false;
-    const nameClean = String(item.name).trim();
-    const lowerName = nameClean.toLowerCase();
-    // ক্যাটাগরি শব্দগুলোকে প্রোডাক্ট নাম হিসেবে ঢুকতে না দেওয়া
-    if (!nameClean || lowerName === 'food' || lowerName === 'non-food' || lowerName === 'nonfood') {
-      return false;
-    }
-
-    const itemCat = String(item.category || '').trim().toLowerCase();
-    const catMatch = !rawCat || rawCat === 'all' || itemCat === rawCat || itemCat.replace(/[^a-z]/g, '') === rawCat.replace(/[^a-z]/g, '');
-    if (!catMatch) return false;
-
-    const allowed = String(item.allowedBranches || 'ALL').trim().toUpperCase();
-    if (!branchKey || !allowed || allowed === 'ALL' || allowed === 'N/A') return true;
-    return allowed.toLowerCase().indexOf(branchKey) !== -1;
-  });
-
-  prodEl.innerHTML = list.map(function(item) {
-    return '<option value="' + escapeHtml(item.name) + '" data-main="' + escapeHtml(item.mainUnit || 'Carton') + '" data-branch="' + escapeHtml(item.branchUnit || 'Pcs') + '">' + escapeHtml(item.name) + '</option>';
-  }).join('');
-
-  autoSelectUnit();
-}
   function autoSelectUnit() {
     const prod = document.getElementById('product');
-    const unitEl = document.getElementById('unit');
-    if (!prod || !unitEl) return;
-    const opt = prod.options[prod.selectedIndex];
-    const rawB = lockedBranch || (document.getElementById('branch') ? document.getElementById('branch').value : '') || '';
-    const b = (typeof mapToInventoryBranch === 'function' ? mapToInventoryBranch(rawB) : rawB);
-    if (opt) {
-      unitEl.value = (b === 'Malqa') ? (opt.getAttribute('data-main') || 'Carton') : (opt.getAttribute('data-branch') || 'Pcs');
-    }
+    const opt = prod.options.item(prod.selectedIndex);
+    const b = mapToInventoryBranch(lockedBranch || document.getElementById('branch').value);
+    if (opt) document.getElementById('unit').value = (b === 'Malqa') ? (opt.getAttribute('data-main') || 'Carton') : (opt.getAttribute('data-branch') || 'Pcs');
   }
- 
+
   function updateEntryTypes() {
     const b = mapToInventoryBranch(lockedBranch || document.getElementById('branch').value);
     document.getElementById('type').innerHTML = (b === 'Malqa')
