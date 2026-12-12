@@ -2213,17 +2213,40 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
   }
 
   function updateProducts() {
-    const cat = document.getElementById('category').value;
-    const rawB = lockedBranch || document.getElementById('branch').value || '';
-    const b = mapToInventoryBranch(rawB).toLowerCase();
-    const list = allProducts.filter(function(i) {
-      if (i.category.toLowerCase() !== cat.toLowerCase()) return false;
-      const allowed = (i.allowedBranches || 'ALL').toUpperCase();
-      return allowed === 'ALL' || allowed === '' || allowed.toLowerCase().indexOf(b) !== -1;
+    const catEl = document.getElementById('category');
+    const branchEl = document.getElementById('branch');
+    const prodEl = document.getElementById('product');
+    if (!prodEl) return;
+
+    const cat = catEl ? String(catEl.value || '').trim().toLowerCase().replace(/[^a-z]/g, '') : '';
+    const rawB = lockedBranch || (branchEl ? branchEl.value : '') || '';
+    const b = mapToInventoryBranch(rawB).toLowerCase().trim();
+
+    const productsArr = Array.isArray(allProducts) ? allProducts : [];
+
+    const byCat = productsArr.filter(function(i) {
+      if (!i || !i.name) return false;
+      if (!cat || cat === 'all') return true;
+      const iCat = String(i.category || 'Food').trim().toLowerCase().replace(/[^a-z]/g, '');
+      return iCat === cat;
     });
-    document.getElementById('product').innerHTML = list.map(function(i) {
-      return '<option value="' + escapeHtml(i.name) + '" data-main="' + escapeHtml(i.mainUnit) + '" data-branch="' + escapeHtml(i.branchUnit) + '">' + escapeHtml(i.name) + '</option>';
+
+    let list = byCat.filter(function(i) {
+      if (!b) return true;
+      const allowed = String(i.allowedBranches || 'ALL').trim().toUpperCase();
+      if (!allowed || allowed === 'ALL' || allowed === 'N/A' || allowed === 'NONE') return true;
+      return allowed.toLowerCase().indexOf(b) !== -1;
+    });
+
+    // ব্রাঞ্চ ফিল্টারে কোনো প্রোডাক্ট না পাওয়া গেলে ওই ক্যাটাগরির প্রোডাক্টগুলো দেখান
+    if (!list.length && byCat.length) {
+      list = byCat;
+    }
+
+    prodEl.innerHTML = list.map(function(i) {
+      return '<option value="' + escapeHtml(i.name) + '" data-main="' + escapeHtml(i.mainUnit || 'Carton') + '" data-branch="' + escapeHtml(i.branchUnit || 'Pcs') + '">' + escapeHtml(i.name) + '</option>';
     }).join('');
+
     autoSelectUnit();
   }
 
