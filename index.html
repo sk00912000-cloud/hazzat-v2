@@ -2217,41 +2217,55 @@ function updateProducts() {
 
     const catEl = document.getElementById('category');
     const branchEl = document.getElementById('branch');
-    const rawCat = catEl ? String(catEl.value || '').trim().toLowerCase().replace(/[^a-z]/g, '') : '';
-    const rawB = lockedBranch || (branchEl ? branchEl.value : '') || '';
-    const b = (typeof mapToInventoryBranch === 'function' ? mapToInventoryBranch(rawB) : rawB).toLowerCase().trim();
+    const selectedCat = catEl ? String(catEl.value || '').trim().toLowerCase().replace(/[^a-z]/g, '') : '';
+    const rawBranch = lockedBranch || (branchEl ? branchEl.value : '') || '';
+    const branchKey = (typeof mapToInventoryBranch === 'function' ? mapToInventoryBranch(rawBranch) : rawBranch).toLowerCase().trim();
 
-    const listAll = Array.isArray(allProducts) ? allProducts : [];
+    const sourceList = Array.isArray(allProducts) ? allProducts : [];
 
-    // ১. ক্যাটাগরি অনুযায়ী ফিল্টার
-    let list = listAll.filter(function(i) {
-      if (!i || !i.name) return false;
-      if (!rawCat || rawCat === 'all') return true;
-      const iCat = String(i.category || 'Food').trim().toLowerCase().replace(/[^a-z]/g, '');
-      return iCat === rawCat;
+    // প্রতিটি আইটেম থেকে প্রকৃত প্রোডাক্টের নাম নিশ্চিত করা (যাতে ভুলেও 'Food' বা 'Non-Food' নাম না হয়)
+    const cleanedItems = sourceList
+      .map(function(item) {
+        if (!item || typeof item !== 'object') return null;
+        const pName = String(item.name || '').trim();
+        const pCat = String(item.category || 'Food').trim();
+        if (!pName) return null;
+        const lowerName = pName.toLowerCase().replace(/[^a-z]/g, '');
+        if (lowerName === 'food' || lowerName === 'nonfood') return null;
+        return {
+          name: pName,
+          category: pCat,
+          mainUnit: String(item.mainUnit || 'Carton').trim() || 'Carton',
+          branchUnit: String(item.branchUnit || 'Pcs').trim() || 'Pcs',
+          allowedBranches: String(item.allowedBranches || 'ALL').trim() || 'ALL'
+        };
+      })
+      .filter(Boolean);
+
+    let filtered = cleanedItems.filter(function(item) {
+      if (!selectedCat || selectedCat === 'all') return true;
+      const itemCat = item.category.toLowerCase().replace(/[^a-z]/g, '');
+      return itemCat === selectedCat;
     });
 
-    // ২. ব্রাঞ্চ অনুযায়ী ফিল্টার
-    if (b) {
-      const byBranch = list.filter(function(i) {
-        const allowed = String(i.allowedBranches || 'ALL').trim().toUpperCase();
-        return !allowed || allowed === 'ALL' || allowed === 'N/A' || allowed.toLowerCase().indexOf(b) !== -1;
+    if (branchKey) {
+      const byBranch = filtered.filter(function(item) {
+        const allowed = item.allowedBranches.toUpperCase();
+        return !allowed || allowed === 'ALL' || allowed === 'N/A' || allowed.toLowerCase().indexOf(branchKey) !== -1;
       });
-      if (byBranch.length > 0) list = byBranch;
+      if (byBranch.length > 0) filtered = byBranch;
     }
 
-    // ৩. কোনোভাবেও খালি থাকলে সব প্রোডাক্ট দেখিয়ে দেবে যেন ড্রপডাউন ফাঁকা না থাকে
-    if (!list.length && listAll.length > 0) {
-      list = listAll.filter(function(i) { return i && i.name; });
+    if (!filtered.length && cleanedItems.length > 0) {
+      filtered = cleanedItems;
     }
 
-    prodEl.innerHTML = list.map(function(i) {
-      return '<option value="' + escapeHtml(i.name) + '" data-main="' + escapeHtml(i.mainUnit || 'Carton') + '" data-branch="' + escapeHtml(i.branchUnit || 'Pcs') + '">' + escapeHtml(i.name) + '</option>';
+    prodEl.innerHTML = filtered.map(function(item) {
+      return '<option value="' + escapeHtml(item.name) + '" data-main="' + escapeHtml(item.mainUnit) + '" data-branch="' + escapeHtml(item.branchUnit) + '">' + escapeHtml(item.name) + '</option>';
     }).join('');
 
     autoSelectUnit();
   }
-
   function autoSelectUnit() {
     const prod = document.getElementById('product');
     const unitEl = document.getElementById('unit');
