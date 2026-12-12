@@ -1816,7 +1816,7 @@
     return found || { name: prodName, mainUnit: 'Carton', branchUnit: 'Pcs', category: 'Food' };
   }
 
-  function calculateStockDeductionPreview(prodName, rawSalesQty) {
+function calculateStockDeductionPreview(prodName, rawSalesQty) {
     const qty = Number(rawSalesQty) || 0;
     if (qty <= 0) return { deductQty: 0, stockUnit: '', hint: 'Qty দিন' };
 
@@ -1824,17 +1824,7 @@
     const stockUnit = meta.branchUnit || meta.mainUnit || 'Pcs';
     const nameLower = String(prodName || '').trim().toLowerCase();
 
-    // প্যাক/কার্টন থেকে ভেঙে কাটলে (যেমন 1*24, 1*40, 1*250)
-    const multMatch = nameLower.match(/1\s*\*\s*(\d+(?:\.\d+)?)/);
-    if (multMatch && qty > 1) {
-      const packSize = Number(multMatch[1]);
-      if (packSize > 1 && qty >= packSize * 0.1) {
-        const val = Number((qty / packSize).toFixed(5));
-        return { deductQty: val, stockUnit: stockUnit, hint: qty + ' ÷ ' + packSize + ' = ' + val + ' ' + stockUnit };
-      }
-    }
-
-    // গ্রাম/কেজি থেকে কাটলে (যেমন 900g 1*6 বা 1600g বা 1kg)
+    // ১. আগে গ্রাম/কেজি থেকে কাটলে (যেমন 900g 1*6 বা 1600g বা 1kg)
     const packMatch = nameLower.match(/(\d+)\s*\*\s*(\d+)/);
     const weightMatch = nameLower.match(/(\d+(?:\.\d+)?)\s*(g|gm|gram|grams|kg)\b/);
     if (weightMatch && qty >= 5) {
@@ -1848,13 +1838,22 @@
       }
     }
 
+    // ২. গ্রাম/কেজি না থাকলে তবেই প্যাক/কার্টন থেকে ভেঙে কাটলে (যেমন 1*24, 1*40, 1*250)
+    const multMatch = nameLower.match(/1\s*\*\s*(\d+(?:\.\d+)?)/);
+    if (multMatch && qty > 1) {
+      const packSize = Number(multMatch[1]);
+      if (packSize > 1 && qty >= packSize * 0.1) {
+        const val = Number((qty / packSize).toFixed(5));
+        return { deductQty: val, stockUnit: stockUnit, hint: qty + ' ÷ ' + packSize + ' = ' + val + ' ' + stockUnit };
+      }
+    }
+
     return {
       deductQty: qty,
       stockUnit: stockUnit,
       hint: 'Direct: ' + qty + ' ' + stockUnit
     };
   }
-
   function refreshRecipeRowPreview(rowEl) {
     if (!rowEl) return;
     const prodSelect = rowEl.querySelector('.rec-prod');
