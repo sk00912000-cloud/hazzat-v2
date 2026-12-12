@@ -2211,36 +2211,38 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
         '<td style="text-align:right;"><span class="' + (stockVal <= 0 ? 'stock-low' : 'stock-ok') + '">' + stockVal + ' ' + escapeHtml(unitStr) + '</span></td></tr>';
     }).join('') : '<tr><td colspan="3" style="text-align:center;">কোনো ডাটা নেই</td></tr>';
   }
-
-  function updateProducts() {
-    const catEl = document.getElementById('category');
-    const branchEl = document.getElementById('branch');
+function updateProducts() {
     const prodEl = document.getElementById('product');
     if (!prodEl) return;
 
-    const cat = catEl ? String(catEl.value || '').trim().toLowerCase().replace(/[^a-z]/g, '') : '';
+    const catEl = document.getElementById('category');
+    const branchEl = document.getElementById('branch');
+    const rawCat = catEl ? String(catEl.value || '').trim().toLowerCase().replace(/[^a-z]/g, '') : '';
     const rawB = lockedBranch || (branchEl ? branchEl.value : '') || '';
-    const b = mapToInventoryBranch(rawB).toLowerCase().trim();
+    const b = (typeof mapToInventoryBranch === 'function' ? mapToInventoryBranch(rawB) : rawB).toLowerCase().trim();
 
-    const productsArr = Array.isArray(allProducts) ? allProducts : [];
+    const listAll = Array.isArray(allProducts) ? allProducts : [];
 
-    const byCat = productsArr.filter(function(i) {
+    // ১. ক্যাটাগরি অনুযায়ী ফিল্টার
+    let list = listAll.filter(function(i) {
       if (!i || !i.name) return false;
-      if (!cat || cat === 'all') return true;
+      if (!rawCat || rawCat === 'all') return true;
       const iCat = String(i.category || 'Food').trim().toLowerCase().replace(/[^a-z]/g, '');
-      return iCat === cat;
+      return iCat === rawCat;
     });
 
-    let list = byCat.filter(function(i) {
-      if (!b) return true;
-      const allowed = String(i.allowedBranches || 'ALL').trim().toUpperCase();
-      if (!allowed || allowed === 'ALL' || allowed === 'N/A' || allowed === 'NONE') return true;
-      return allowed.toLowerCase().indexOf(b) !== -1;
-    });
+    // ২. ব্রাঞ্চ অনুযায়ী ফিল্টার
+    if (b) {
+      const byBranch = list.filter(function(i) {
+        const allowed = String(i.allowedBranches || 'ALL').trim().toUpperCase();
+        return !allowed || allowed === 'ALL' || allowed === 'N/A' || allowed.toLowerCase().indexOf(b) !== -1;
+      });
+      if (byBranch.length > 0) list = byBranch;
+    }
 
-    // ব্রাঞ্চ ফিল্টারে কোনো প্রোডাক্ট না পাওয়া গেলে ওই ক্যাটাগরির প্রোডাক্টগুলো দেখান
-    if (!list.length && byCat.length) {
-      list = byCat;
+    // ৩. কোনোভাবেও খালি থাকলে সব প্রোডাক্ট দেখিয়ে দেবে যেন ড্রপডাউন ফাঁকা না থাকে
+    if (!list.length && listAll.length > 0) {
+      list = listAll.filter(function(i) { return i && i.name; });
     }
 
     prodEl.innerHTML = list.map(function(i) {
@@ -2252,11 +2254,16 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
 
   function autoSelectUnit() {
     const prod = document.getElementById('product');
-    const opt = prod.options.item(prod.selectedIndex);
-    const b = mapToInventoryBranch(lockedBranch || document.getElementById('branch').value);
-    if (opt) document.getElementById('unit').value = (b === 'Malqa') ? (opt.getAttribute('data-main') || 'Carton') : (opt.getAttribute('data-branch') || 'Pcs');
+    const unitEl = document.getElementById('unit');
+    if (!prod || !unitEl) return;
+    const opt = prod.options[prod.selectedIndex];
+    const rawB = lockedBranch || (document.getElementById('branch') ? document.getElementById('branch').value : '') || '';
+    const b = (typeof mapToInventoryBranch === 'function' ? mapToInventoryBranch(rawB) : rawB);
+    if (opt) {
+      unitEl.value = (b === 'Malqa') ? (opt.getAttribute('data-main') || 'Carton') : (opt.getAttribute('data-branch') || 'Pcs');
+    }
   }
-
+ 
   function updateEntryTypes() {
     const b = mapToInventoryBranch(lockedBranch || document.getElementById('branch').value);
     document.getElementById('type').innerHTML = (b === 'Malqa')
