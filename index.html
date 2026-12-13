@@ -1,5 +1,11 @@
 <!DOCTYPE html>
 <html>
+  <head>
+    <base target="_top">
+  </head>
+  <body>
+    <!DOCTYPE html>
+<html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -204,7 +210,6 @@
     }
     .card-panel.narrow { max-width: 560px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     label.fld-lbl { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-top: 10px; margin-bottom: 4px; }
     .inp { width: 100%; padding: 10px; border: 1.5px solid #86efac; border-radius: 10px; font-size: 13px; background: #f0fdf4; color: #0f172a; }
@@ -327,7 +332,7 @@
       <div class="brand-logo">HC</div>
       <div>
         <h1 class="brand-title">Hazzat Chapati POS & Inventory</h1>
-        <p class="brand-sub">GitHub Fast POS • BLVD.1 & BLVD.2 + Live Sheet Sync</p>
+        <p class="brand-sub">POS: BLVD.1 & BLVD.2 • Inventory: BLVD</p>
       </div>
     </div>
 
@@ -521,7 +526,7 @@
   <div class="view-section" id="viewEntry">
     <div class="scroll-view">
       <div class="card-panel narrow">
-        <h3 style="margin:0 0 8px; font-size:16px; font-weight:800;">📝 Inventory Data Entry</h3>
+        <h3 style="margin:0 0 8px; font-size:16px; font-weight:800;">📝 Inventory Data Entry (BLVD)</h3>
         <div class="grid-2">
           <div><label class="fld-lbl">DATE</label><input type="date" id="date" class="inp"></div>
           <div>
@@ -537,7 +542,7 @@
         <label class="fld-lbl">PRODUCT NAME</label><select id="product" class="inp" onchange="autoSelectUnit()"></select>
         <div class="grid-2">
           <div><label class="fld-lbl">QUANTITY</label><input type="number" id="qty" class="inp" placeholder="0" step="any"></div>
-          <div><label class="fld-lbl">UNIT (🔒 LOCKED)</label><input type="text" id="unit" class="inp" value="Carton" disabled></div>
+          <div><label class="fld-lbl">UNIT (🔒 LOCKED)</label><input type="text" id="unit" class="inp" value="Pcs" disabled></div>
         </div>
         <button class="btn-full" id="saveBtn" onclick="submitData()">Save Entry</button>
         <div id="status" style="text-align:center; font-size:12px; font-weight:600; margin-top:8px;"></div>
@@ -550,9 +555,9 @@
   <div class="view-section" id="viewDash">
     <div class="scroll-view">
       <div class="card-panel">
-        <h3 style="margin:0 0 8px; font-size:16px; font-weight:800;">📦 Live Branch Stock</h3>
+        <h3 style="margin:0 0 8px; font-size:16px; font-weight:800;">📦 Live Branch Stock (BLVD)</h3>
         <div class="grid-2">
-          <div><label class="fld-lbl">BRANCH</label><select id="dashBranch" class="inp" onchange="renderDashboard()"><option value="ALL">All Branches</option></select></div>
+          <div><label class="fld-lbl">BRANCH</label><select id="dashBranch" class="inp" onchange="renderDashboard()"><option value="BLVD">BLVD</option></select></div>
           <div><label class="fld-lbl">CATEGORY</label><select id="dashCat" class="inp" onchange="renderDashboard()"><option value="ALL">All Items</option><option value="Food">Food</option><option value="Non-Food">Non-Food</option></select></div>
         </div>
         <input type="text" id="dashSearch" class="inp" placeholder="🔍 পণ্য খুঁজুন..." onkeyup="renderDashboard()" style="margin-top:10px;">
@@ -579,7 +584,7 @@
         <label class="fld-lbl">CATEGORY</label>
         <input type="text" id="admItemCat" class="inp" list="catSuggestions" placeholder="Chapati">
         <datalist id="catSuggestions">
-          <option value="Chapati"><option value="Cold Drinks"><option value="Hot Drinks"><option value="Desserts & Fries">
+          <option value="Chapati"><option value="Cold Drinks"><option value="Hot Drinks"><option value="French Fries">
         </datalist>
       </div>
     </div>
@@ -588,63 +593,64 @@
     <input type="number" id="admItemPrice" class="inp" step="any" placeholder="15">
 
     <div class="img-picker-box">
-      <strong style="font-size:12px; color:#15803d;">🖼️ Product Picture (ছবি আপলোড করুন অথবা Image URL দিন)</strong>
+      <strong style="font-size:12px; color:#15803d;">🖼️ Product Image</strong>
       <div class="img-picker-flex">
         <div class="img-preview-box" id="admImgPreview">🍽️</div>
-        <div style="flex:1; min-width:210px;">
-          <input type="file" id="admImgFile" accept="image/*" style="font-size:11px; margin-bottom:6px; width:100%;" onchange="handleProductImageUpload(this)">
-          <input type="text" id="admItemImage" class="inp" placeholder="Paste Image URL বা ছবি সিলেক্ট করুন..." oninput="updateModalImagePreview(this.value)">
-          <div style="margin-top:6px;">
-            <button type="button" class="pill-btn btn-danger" onclick="clearProductImage()">Remove Picture</button>
-          </div>
+        <div style="flex:1; min-width:200px;">
+          <input type="file" id="admImgFile" accept="image/*" onchange="handleProductImageUpload(this)" style="font-size:11px; margin-bottom:6px;">
+          <input type="text" id="admItemImage" class="inp" placeholder="Image URL or Base64" oninput="updateModalImagePreview(this.value)">
+          <button type="button" class="pill-btn btn-danger" style="margin-top:6px;" onclick="clearProductImage()">Remove Image</button>
         </div>
       </div>
     </div>
 
-    <div style="margin-top:14px; background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:12px;">
+    <div style="margin-top:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:12px;">🧪 Recipe Ingredients (Product_List & BLVD পণ্যের তালিকা থেকে)</strong>
-        <button type="button" class="pill-btn btn-green" onclick="addRecipeRow('', '')">+ Add Ingredient</button>
+        <label class="fld-lbl" style="margin:0;">🧾 Recipe Deductions (BLVD Stock)</label>
+        <button type="button" class="pill-btn btn-green" onclick="addRecipeRow('', '', 'g')">+ Add Ingredient</button>
       </div>
-      <div id="recipeRowsContainer" style="margin-top:8px; display:flex; flex-direction:column; gap:8px;"></div>
+      <div id="recipeRowsContainer" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
     </div>
 
-    <div id="menuAdminStatus" style="text-align:center; font-size:12px; font-weight:700; margin-top:8px;"></div>
-
+    <div id="menuAdminStatus" style="font-size:12px; font-weight:700; margin-top:10px;"></div>
     <div class="modal-actions">
-      <button type="button" class="pill-btn btn-green" id="saveMenuModalBtn" style="flex:1; padding:11px; font-size:12px;" onclick="saveMenuFromModal()">💾 Save Menu & Recipe</button>
-      <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px; font-size:12px;" onclick="closeModal('menuItemModal')">Cancel</button>
+      <button type="button" class="pill-btn btn-green" id="saveMenuModalBtn" style="flex:1; padding:11px;" onclick="saveMenuFromModal()">💾 Save Menu Item</button>
+      <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px;" onclick="closeModal('menuItemModal')">Cancel</button>
     </div>
   </div>
 </div>
 
-<!-- OTHER MODALS -->
+<!-- MODAL: CASHIER LOGIN -->
 <div class="modal-backdrop" id="cashierLoginModal">
   <div class="modal-card">
-    <h3 class="modal-title">🔐 Cashier PIN Login</h3>
-    <label class="fld-lbl">SELECT CASHIER</label>
+    <h3 class="modal-title">👤 Cashier Login</h3>
+    <label class="fld-lbl">CASHIER</label>
     <select id="loginCashierSelect" class="inp"></select>
     <label class="fld-lbl">4-DIGIT PIN</label>
-    <input type="password" id="loginPinInput" class="inp" maxlength="4" placeholder="••••" onkeyup="if(event.key==='Enter') submitCashierLogin()">
-    <div id="loginStatus" style="font-size:12px; font-weight:700; color:#dc2626; margin-top:8px;"></div>
+    <input type="password" id="loginPinInput" class="inp" maxlength="6" placeholder="****">
+    <div id="loginStatus" style="font-size:12px; font-weight:700; margin-top:8px;"></div>
     <div class="modal-actions">
       <button type="button" class="pill-btn btn-green" style="flex:1; padding:11px;" onclick="submitCashierLogin()">Login</button>
-      <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px;" onclick="closeModal('cashierLoginModal')">Cancel</button>
+      <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px;" onclick="closeModal('cashierLoginModal')">Close</button>
     </div>
   </div>
 </div>
 
+<!-- MODAL: CASHIER MANAGER -->
 <div class="modal-backdrop" id="cashierManagerModal">
   <div class="modal-card">
-    <h3 class="modal-title">⚙️ Cashier Management (Admin)</h3>
+    <h3 class="modal-title">⚙️ Manage Cashiers</h3>
     <label class="fld-lbl">CASHIER NAME</label>
-    <input type="text" id="mgrCashierName" class="inp" placeholder="e.g. Rahim">
-    <div class="grid-2">
-      <div><label class="fld-lbl">NEW 4-DIGIT PIN</label><input type="text" id="mgrCashierPin" class="inp" maxlength="4" placeholder="1234"></div>
-      <div><label class="fld-lbl">ROLE</label><select id="mgrCashierRole" class="inp"><option value="Cashier">Cashier</option><option value="Admin">Admin</option></select></div>
-    </div>
-    <label class="fld-lbl">ADMIN PIN (REQUIRED)</label>
-    <input type="password" id="mgrAdminPin" class="inp" maxlength="4" placeholder="Admin PIN">
+    <input type="text" id="mgrCashierName" class="inp" placeholder="e.g. Ali">
+    <label class="fld-lbl">4-DIGIT PIN</label>
+    <input type="text" id="mgrCashierPin" class="inp" maxlength="4" placeholder="1234">
+    <label class="fld-lbl">ROLE</label>
+    <select id="mgrCashierRole" class="inp">
+      <option value="Cashier">Cashier</option>
+      <option value="Admin">Admin</option>
+    </select>
+    <label class="fld-lbl">ADMIN PIN</label>
+    <input type="password" id="mgrAdminPin" class="inp" placeholder="Admin PIN">
     <div id="mgrStatus" style="font-size:12px; font-weight:700; margin-top:8px;"></div>
     <div class="modal-actions">
       <button type="button" class="pill-btn btn-green" style="flex:1; padding:11px;" onclick="saveCashierAccount()">Save Cashier</button>
@@ -653,38 +659,40 @@
   </div>
 </div>
 
+<!-- MODAL: SHIFT OPEN / CLOSE -->
 <div class="modal-backdrop" id="shiftModal">
   <div class="modal-card">
-    <h3 class="modal-title" id="shiftModalTitle">⏱️ Shift Management</h3>
+    <h3 class="modal-title" id="shiftModalTitle">Shift</h3>
     <div id="shiftModalBody"></div>
     <div id="shiftModalStatus" style="font-size:12px; font-weight:700; margin-top:8px;"></div>
     <div class="modal-actions" id="shiftModalActions"></div>
   </div>
 </div>
 
+<!-- MODAL: RECEIPT -->
 <div class="modal-backdrop" id="receiptModal">
   <div class="modal-card receipt-modal">
-    <div id="receiptPrintArea" class="receipt-80mm"></div>
+    <div class="receipt-80mm" id="receiptPrintArea"></div>
     <div class="modal-actions">
-      <button type="button" class="pill-btn btn-green" style="flex:1; padding:11px; font-size:12px;" onclick="window.print()">🖨️ Print 80mm</button>
-      <button type="button" class="pill-btn btn-outline" style="flex:1; padding:11px; font-size:12px;" onclick="closeModal('receiptModal')">Close</button>
+      <button type="button" class="pill-btn btn-green" style="flex:1; padding:10px;" onclick="window.print()">🖨️ Print</button>
+      <button type="button" class="pill-btn btn-outline" style="flex:1; padding:10px;" onclick="closeModal('receiptModal')">Close</button>
     </div>
   </div>
 </div>
 
 <script>
-  const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx8S2N9jCAsLkaZgO5wyZFOfFERmSTsiyAkjxK_w1EnRlIe7N2GonBFI8tz0hV5SDcN/exec";
+  const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxZkt4FUMEPXmISduM8gtLvY2n8V9LBBuW6VvjwlLEIVE2DjVau9afq6Xupfx0HzAWf/exec";
 
   const ZATCA_SELLER_NAME = "HAZZAT CHAPATI";
   const ZATCA_VAT_NUMBER = "311233882500003";
   const VAT_RATE = 0.15;
+  const POS_BRANCHES = ["BLVD.1", "BLVD.2"];
+  const INVENTORY_BRANCH = "BLVD";
 
   const BRANCH_ADDRESSES = {
     "BLVD.1": "Boulevard City, Zone 1, Riyadh, Saudi Arabia",
     "BLVD.2": "Boulevard City, Zone 2, Riyadh, Saudi Arabia",
-    "BLVD": "Boulevard City, Riyadh, Saudi Arabia",
-    "Malqa": "Al Malqa District, Riyadh, Saudi Arabia",
-    "Nada": "Al Nada District, Riyadh, Saudi Arabia"
+    "BLVD": "Boulevard City, Riyadh, Saudi Arabia"
   };
 
   const ARABIC_ITEM_NAMES = {
@@ -698,7 +706,6 @@
     "tea": "شاي",
     "fries": "بطاطس مقلية",
     "french fries": "بطاطس مقلية",
-    "franch frise": "بطاطس مقلية",
     "cola": "كولا",
     "pepsi": "بيبسي",
     "water": "مياه"
@@ -721,17 +728,17 @@
   }
 
   const CACHE_KEYS = {
-    APP_CFG: 'hazzat_cache_app_cfg_v5',
-    DASH_STOCK: 'hazzat_cache_dash_stock_v5',
-    RECENT_ENTRY: 'hazzat_cache_recent_entry_v5',
-    SALES_REP_PREFIX: 'hazzat_cache_sales_rep_v5_',
-    MENU_IMAGES: 'hazzat_menu_images_v1'
+    APP_CFG: 'hazzat_cache_app_cfg_blvd_v1',
+    DASH_STOCK: 'hazzat_cache_dash_stock_blvd_v1',
+    RECENT_ENTRY: 'hazzat_cache_recent_entry_blvd_v1',
+    SALES_REP_PREFIX: 'hazzat_cache_sales_rep_blvd_v1_',
+    MENU_IMAGES: 'hazzat_menu_images_blvd_v1'
   };
 
   let allProducts = [];
-  let allBranches = [];
+  let allBranches = [INVENTORY_BRANCH];
   let dashboardStock = [];
-  let posConfig = { allowedBranches: ['BLVD.1', 'BLVD.2'], categories: [], items: [] };
+  let posConfig = { allowedBranches: POS_BRANCHES.slice(), categories: [], items: [] };
   let menuImagesMap = loadMenuImagesMap();
   let cashierList = [];
   let currentCashier = JSON.parse(sessionStorage.getItem('hazzat_pos_cashier') || 'null');
@@ -744,7 +751,7 @@
   let pendingBackgroundSaves = 0;
   let bgBadgeTimer = null;
 
-  let lockedBranch = localStorage.getItem('hazzat_locked_branch') || "";
+  let lockedBranch = INVENTORY_BRANCH;
   let urlBranchParam = getUrlBranchParam();
   let posLockedBranch = "";
 
@@ -857,11 +864,8 @@
   function getBranchAddress(branchName) {
     const b = String(branchName || '').trim();
     if (BRANCH_ADDRESSES[b]) return BRANCH_ADDRESSES[b];
-    const low = b.toLowerCase();
-    if (low.indexOf('blvd.1') !== -1 || low.indexOf('blvd-01') !== -1) return BRANCH_ADDRESSES["BLVD.1"];
-    if (low.indexOf('blvd.2') !== -1 || low.indexOf('blvd-02') !== -1) return BRANCH_ADDRESSES["BLVD.2"];
-    if (low.indexOf('blvd') !== -1) return BRANCH_ADDRESSES["BLVD"];
-    return "Riyadh, Saudi Arabia";
+    if (b.toLowerCase().indexOf('blvd.2') !== -1) return BRANCH_ADDRESSES["BLVD.2"];
+    return BRANCH_ADDRESSES["BLVD.1"];
   }
 
   function setBgBadge(state, text) {
@@ -900,25 +904,35 @@
   function getUrlBranchParam() {
     try {
       const params = new URLSearchParams(window.location.search);
-      const raw = (params.get('branch') || '').trim();
-      const low = raw.toLowerCase();
-      if (low === 'blvd.1' || low === 'blvd-01' || low === 'blvd1') return 'BLVD.1';
-      if (low === 'blvd.2' || low === 'blvd-02' || low === 'blvd2') return 'BLVD.2';
-      return raw;
+      const raw = (params.get('branch') || '').trim().toUpperCase();
+      if (raw === 'BLVD.2' || raw === 'BLVD-02' || raw === 'BLVD2') return 'BLVD.2';
+      if (raw === 'BLVD.1' || raw === 'BLVD-01' || raw === 'BLVD1') return 'BLVD.1';
+      return "";
     } catch (e) { return ""; }
   }
 
-  function mapToInventoryBranch(bName) {
-    const low = (bName || '').trim().toLowerCase();
-    if (low === 'blvd.1' || low === 'blvd.2' || low === 'blvd-01' || low === 'blvd-02' || low === 'blvd') return 'BLVD';
-    return (bName || '').trim();
+  function mapToInventoryBranch() {
+    return INVENTORY_BRANCH;
+  }
+
+  function getActivePosBranch() {
+    if (posLockedBranch === 'BLVD.2') return 'BLVD.2';
+    if (posLockedBranch === 'BLVD.1') return 'BLVD.1';
+    const sel = (document.getElementById('posBranch') && document.getElementById('posBranch').value) || 'BLVD.1';
+    return sel === 'BLVD.2' ? 'BLVD.2' : 'BLVD.1';
   }
 
   function openModal(id) { document.getElementById(id).classList.add('open'); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
   function switchView(v) {
-    const map = { pos: ['viewPos', 'navPos'], reports: ['viewReports', 'navReports'], menuAdmin: ['viewMenuAdmin', 'navMenuAdmin'], entry: ['viewEntry', 'navEntry'], dash: ['viewDash', 'navDash'] };
+    const map = {
+      pos: ['viewPos', 'navPos'],
+      reports: ['viewReports', 'navReports'],
+      menuAdmin: ['viewMenuAdmin', 'navMenuAdmin'],
+      entry: ['viewEntry', 'navEntry'],
+      dash: ['viewDash', 'navDash']
+    };
     Object.keys(map).forEach(function(k) {
       document.getElementById(map[k][0]).classList.toggle('active', k === v);
       document.getElementById(map[k][1]).classList.toggle('active', k === v);
@@ -931,34 +945,35 @@
   function applyAppConfig(cfg) {
     if (!cfg) return;
     allProducts = cfg.products || [];
-    allBranches = cfg.branches || [];
+    allBranches = [INVENTORY_BRANCH];
     if (cfg.posConfig) posConfig = cfg.posConfig;
     cashierList = cfg.cashiers || [];
 
-    document.getElementById('branch').innerHTML = allBranches.map(function(b) {
-      return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b === 'Malqa' ? 'Malqa (Main)' : b) + '</option>';
-    }).join('');
-    document.getElementById('toBranch').innerHTML = allBranches.filter(function(b) { return b !== 'Malqa'; }).map(function(b) {
-      return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>';
-    }).join('');
-    document.getElementById('dashBranch').innerHTML = '<option value="ALL">All Branches</option>' +
-      allBranches.map(function(b) { return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>'; }).join('');
+    document.getElementById('branch').innerHTML = '<option value="BLVD">BLVD</option>';
+    document.getElementById('branch').value = INVENTORY_BRANCH;
+    document.getElementById('branch').disabled = true;
+    document.getElementById('lockBtn').innerText = "🔒 BLVD Locked";
+    document.getElementById('lockBtn').style.color = "#15803d";
+
+    document.getElementById('dashBranch').innerHTML = '<option value="BLVD">BLVD</option>';
+    document.getElementById('dashBranch').value = INVENTORY_BRANCH;
+    document.getElementById('dashBranch').disabled = true;
 
     const posSelect = document.getElementById('posBranch');
-    posSelect.innerHTML = ['BLVD.1', 'BLVD.2'].map(function(b) { return '<option value="' + b + '">' + b + '</option>'; }).join('');
+    posSelect.innerHTML = POS_BRANCHES.map(function(b) {
+      return '<option value="' + b + '">' + b + '</option>';
+    }).join('');
 
     if (urlBranchParam === 'BLVD.1' || urlBranchParam === 'BLVD.2') {
       posLockedBranch = urlBranchParam;
       posSelect.value = urlBranchParam;
       posSelect.disabled = true;
-      if (!lockedBranch && allBranches.indexOf('BLVD') !== -1) lockedBranch = 'BLVD';
     } else if (!posSelect.value) {
       posSelect.value = 'BLVD.1';
     }
 
     onBranchChange();
     updateProducts();
-    applyBranchLock();
     initPosUI();
     populateCashierDropdown();
     if (document.getElementById('viewMenuAdmin').classList.contains('active')) {
@@ -996,37 +1011,7 @@
   }
 
   function toggleBranchLock() {
-    const bSelect = document.getElementById('branch');
-    if (lockedBranch) {
-      const pin = prompt("শাখা আনলক করতে অ্যাডমিন পিন দিন:");
-      if (pin === "1234") { localStorage.removeItem('hazzat_locked_branch'); lockedBranch = ""; location.reload(); }
-      else if (pin !== null) alert("❌ ভুল পিন!");
-    } else {
-      if (confirm("আপনি কি নিশ্চিতভাবে '" + bSelect.value + "' শাখাটি লক করতে চান?")) {
-        localStorage.setItem('hazzat_locked_branch', bSelect.value);
-        lockedBranch = bSelect.value;
-        applyBranchLock();
-      }
-    }
-  }
-
-  function applyBranchLock() {
-    const bSelect = document.getElementById('branch');
-    const dSelect = document.getElementById('dashBranch');
-    const lockBtn = document.getElementById('lockBtn');
-    const effectiveInvLock = lockedBranch ? mapToInventoryBranch(lockedBranch) : "";
-
-    if (effectiveInvLock && allBranches.indexOf(effectiveInvLock) !== -1) {
-      bSelect.innerHTML = '<option value="' + escapeHtml(effectiveInvLock) + '">' + escapeHtml(effectiveInvLock) + '</option>';
-      bSelect.value = effectiveInvLock;
-      bSelect.disabled = true;
-      dSelect.innerHTML = '<option value="' + escapeHtml(effectiveInvLock) + '">' + escapeHtml(effectiveInvLock) + '</option>';
-      dSelect.value = effectiveInvLock;
-      dSelect.disabled = true;
-      lockBtn.innerText = "🔓 Locked";
-      lockBtn.style.color = "#dc2626";
-      onBranchChange();
-    }
+    alert("Inventory Branch সবসময় BLVD-তে লক করা আছে এবং POS Sales শুধু BLVD.1 ও BLVD.2-তে সীমাবদ্ধ।");
   }
 
   function populateCashierDropdown() {
@@ -1096,10 +1081,6 @@
       st.style.color = '#dc2626';
       st.innerText = '❌ ' + err.message;
     }
-  }
-
-  function getActivePosBranch() {
-    return posLockedBranch || document.getElementById('posBranch').value || 'BLVD.1';
   }
 
   async function refreshActiveShift() {
@@ -1726,6 +1707,7 @@
       pendingBackgroundSaves = Math.max(0, pendingBackgroundSaves - 1);
       setBgBadge('saved', 'Order Saved ✓');
       st.innerText = '✅ সিঙ্ক সম্পন্ন: ' + ((res && res.orderId) || tempOrderId);
+      try { localStorage.removeItem(CACHE_KEYS.DASH_STOCK); } catch (e) {}
     }).catch(function(err) {
       pendingBackgroundSaves = Math.max(0, pendingBackgroundSaves - 1);
       setBgBadge('error', '⚠️ Sync failed');
@@ -1802,13 +1784,16 @@
       setBgBadge('saved', 'Returned ✓');
       loadSalesReport(true);
       loadData(true);
+      if (document.getElementById('viewDash').classList.contains('active')) {
+        loadDashboard(true);
+      }
     } catch (err) {
       setBgBadge('error', '⚠️ Return failed');
       alert('❌ ' + err.message);
     }
   }
 
- function getProductMeta(prodName) {
+  function getProductMeta(prodName) {
     const target = String(prodName || '').trim().toLowerCase();
     const found = allProducts.find(function(p) {
       return String(p.name || '').trim().toLowerCase() === target;
@@ -1816,7 +1801,7 @@
     return found || { name: prodName, mainUnit: 'Carton', branchUnit: 'Pcs', category: 'Food' };
   }
 
-function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
+  function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
     const qty = Number(rawSalesQty) || 0;
     if (qty <= 0) {
       return { deductQty: 0, mainDeductQty: 0, stockUnit: '', mainUnit: '', hint: 'Qty দিন' };
@@ -1832,111 +1817,59 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
     const weightMatch = nameLower.match(/(\d+(?:\.\d+)?)\s*(g|gm|gram|grams|kg)\b/);
     const volMatch = nameLower.match(/(\d+(?:\.\d+)?)\s*(ml|l|liter|liters)\b/);
 
-    // ১. সরাসরি Main Unit / Carton / Pack থেকে কাটলে
     if (unitMode === 'carton' || unitMode === 'pack' || unitMode === 'main') {
       const val = Number(qty.toFixed(5));
-      return {
-        deductQty: val,
-        mainDeductQty: val,
-        stockUnit: stockUnit,
-        mainUnit: mainUnit,
-        hint: 'Main/Stock (' + unitMode + '): -' + val + ' ' + mainUnit
-      };
+      return { deductQty: val, mainDeductQty: val, stockUnit: stockUnit, mainUnit: mainUnit, hint: 'Direct: -' + val + ' ' + mainUnit };
     }
 
-    // ২. Gram (g) বা Kilogram (kg) সিলেক্ট করা হলে
     if (unitMode === 'g' || unitMode === 'kg') {
       const inputGrams = (unitMode === 'kg') ? qty * 1000 : qty;
       if (weightMatch) {
         let unitGrams = Number(weightMatch[1]);
-        if (weightMatch[2] === 'kg') unitGrams = unitGrams * 1000;
+        if (weightMatch[2] === 'kg') unitGrams *= 1000;
         const packCount = packMatch ? Number(packMatch[1]) : 1;
         const totalGrams = unitGrams * (packCount > 0 ? packCount : 1);
         if (totalGrams > 0) {
           const val = Number((inputGrams / totalGrams).toFixed(5));
-          return {
-            deductQty: val,
-            mainDeductQty: val,
-            stockUnit: stockUnit,
-            mainUnit: mainUnit,
-            hint: inputGrams + 'g ÷ ' + totalGrams + 'g = -' + val + ' ' + stockUnit
-          };
+          return { deductQty: val, mainDeductQty: val, stockUnit: stockUnit, mainUnit: mainUnit, hint: inputGrams + 'g ÷ ' + totalGrams + 'g = -' + val + ' ' + stockUnit };
         }
       }
       const fallbackKg = Number((inputGrams / 1000).toFixed(5));
-      return {
-        deductQty: fallbackKg,
-        mainDeductQty: fallbackKg,
-        stockUnit: stockUnit,
-        mainUnit: mainUnit,
-        hint: inputGrams + 'g (1000g/unit) = -' + fallbackKg + ' ' + stockUnit
-      };
+      return { deductQty: fallbackKg, mainDeductQty: fallbackKg, stockUnit: stockUnit, mainUnit: mainUnit, hint: inputGrams + 'g (1000g/unit) = -' + fallbackKg + ' ' + stockUnit };
     }
 
-    // ৩. Milliliter (ml) বা Liter (l) সিলেক্ট করা হলে
     if (unitMode === 'ml' || unitMode === 'l') {
       const inputMl = (unitMode === 'l') ? qty * 1000 : qty;
       if (volMatch) {
         let unitMl = Number(volMatch[1]);
-        if (volMatch[2] === 'l' || volMatch[2] === 'liter' || volMatch[2] === 'liters') unitMl = unitMl * 1000;
+        if (volMatch[2] === 'l' || volMatch[2] === 'liter' || volMatch[2] === 'liters') unitMl *= 1000;
         const packCount = packMatch ? Number(packMatch[1]) : 1;
         const totalMl = unitMl * (packCount > 0 ? packCount : 1);
         if (totalMl > 0) {
           const val = Number((inputMl / totalMl).toFixed(5));
-          return {
-            deductQty: val,
-            mainDeductQty: val,
-            stockUnit: stockUnit,
-            mainUnit: mainUnit,
-            hint: inputMl + 'ml ÷ ' + totalMl + 'ml = -' + val + ' ' + stockUnit
-          };
+          return { deductQty: val, mainDeductQty: val, stockUnit: stockUnit, mainUnit: mainUnit, hint: inputMl + 'ml ÷ ' + totalMl + 'ml = -' + val + ' ' + stockUnit };
         }
       }
       const fallbackL = Number((inputMl / 1000).toFixed(5));
-      return {
-        deductQty: fallbackL,
-        mainDeductQty: fallbackL,
-        stockUnit: stockUnit,
-        mainUnit: mainUnit,
-        hint: inputMl + 'ml (1000ml/unit) = -' + fallbackL + ' ' + stockUnit
-      };
+      return { deductQty: fallbackL, mainDeductQty: fallbackL, stockUnit: stockUnit, mainUnit: mainUnit, hint: inputMl + 'ml (1000ml/unit) = -' + fallbackL + ' ' + stockUnit };
     }
 
-    // ৪. Pieces (Pcs) সিলেক্ট করা হলে
     if (unitMode === 'pcs') {
       if (packMatch) {
         const packSize = Number(packMatch[2]);
         if (packSize > 1) {
           const val = Number((qty / packSize).toFixed(5));
-          return {
-            deductQty: val,
-            mainDeductQty: val,
-            stockUnit: stockUnit,
-            mainUnit: mainUnit,
-            hint: qty + ' Pcs ÷ ' + packSize + ' = -' + val + ' ' + stockUnit
-          };
+          return { deductQty: val, mainDeductQty: val, stockUnit: stockUnit, mainUnit: mainUnit, hint: qty + ' Pcs ÷ ' + packSize + ' = -' + val + ' ' + stockUnit };
         }
       }
       const directVal = Number(qty.toFixed(5));
-      return {
-        deductQty: directVal,
-        mainDeductQty: directVal,
-        stockUnit: stockUnit,
-        mainUnit: mainUnit,
-        hint: 'Direct: -' + directVal + ' ' + stockUnit
-      };
+      return { deductQty: directVal, mainDeductQty: directVal, stockUnit: stockUnit, mainUnit: mainUnit, hint: 'Direct: -' + directVal + ' ' + stockUnit };
     }
 
     const directFallback = Number(qty.toFixed(5));
-    return {
-      deductQty: directFallback,
-      mainDeductQty: directFallback,
-      stockUnit: stockUnit,
-      mainUnit: mainUnit,
-      hint: 'Direct: -' + directFallback + ' ' + stockUnit
-    };
+    return { deductQty: directFallback, mainDeductQty: directFallback, stockUnit: stockUnit, mainUnit: mainUnit, hint: 'Direct: -' + directFallback + ' ' + stockUnit };
   }
-  
+
   function refreshRecipeRowPreview(rowEl) {
     if (!rowEl) return;
     const prodSelect = rowEl.querySelector('.rec-prod');
@@ -1951,9 +1884,7 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
     const meta = getProductMeta(prodName);
 
     if (recvBadge) {
-      const mainU = meta.mainUnit || '-';
-      const brU = meta.branchUnit || 'Pcs';
-      recvBadge.innerHTML = 'Rec/Stock: <b>' + escapeHtml(brU) + '</b>' + (mainU !== brU ? ' <span style="color:#64748b;">(Main: ' + escapeHtml(mainU) + ')</span>' : '');
+      recvBadge.innerHTML = 'BLVD Unit: <b>' + escapeHtml(meta.branchUnit || 'Pcs') + '</b>';
     }
 
     if (prevEl) {
@@ -1962,16 +1893,14 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
         return;
       }
       const info = calculateStockDeductionPreview(prodName, salesQty, selectedUnit);
-      const mainLine = (info.mainDeductQty !== undefined && info.mainUnit)
-        ? ' | <span style="color:#1d4ed8;">Main Deduct: <b>-' + info.mainDeductQty + ' ' + escapeHtml(info.mainUnit) + '</b></span>'
-        : '';
-      prevEl.innerHTML = 'Sales Deduct: <b>-' + info.deductQty + ' ' + escapeHtml(info.stockUnit) + '</b>' + mainLine + ' <span style="color:#15803d;">(' + escapeHtml(info.hint) + ')</span>';
+      prevEl.innerHTML = 'Deduct: <b>-' + info.deductQty + ' ' + escapeHtml(info.stockUnit) + '</b> <span style="color:#15803d;">(' + escapeHtml(info.hint) + ')</span>';
     }
   }
+
   function buildProductOptionsHtml(selectedProd) {
     const target = (selectedProd || '').trim().toLowerCase();
     const seen = {};
-    let html = '<option value="">-- Select Product (Receive / Stock) --</option>';
+    let html = '<option value="">-- Select Product --</option>';
 
     allProducts.forEach(function(p) {
       const cleanP = (p.name || '').trim();
@@ -1980,7 +1909,7 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
       if (seen[key]) return;
       seen[key] = true;
       const sel = (target && key === target) ? 'selected' : '';
-      const unitLabel = p.branchUnit ? ' [Stock: ' + p.branchUnit + ']' : '';
+      const unitLabel = p.branchUnit ? ' [' + p.branchUnit + ']' : '';
       html += '<option value="' + escapeHtml(cleanP) + '" ' + sel + '>' + escapeHtml(cleanP + unitLabel) + '</option>';
     });
 
@@ -2015,26 +1944,23 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
     row.innerHTML =
       '<div style="display:grid; grid-template-columns: 2fr 1fr 1.1fr auto; align-items:center; gap:8px;">' +
         '<select class="inp rec-prod" style="margin-top:0;">' + buildProductOptionsHtml(prodVal) + '</select>' +
-        '<input type="number" class="inp rec-qty" style="margin-top:0;" step="any" placeholder="Sales Deduct Qty" value="' + (qtyVal !== undefined && qtyVal !== null && qtyVal !== '' ? escapeHtml(qtyVal) : '') + '">' +
+        '<input type="number" class="inp rec-qty" style="margin-top:0;" step="any" placeholder="Deduct Qty" value="' + (qtyVal !== undefined && qtyVal !== null && qtyVal !== '' ? escapeHtml(qtyVal) : '') + '">' +
         '<select class="inp rec-unit" style="margin-top:0;">' + buildRecipeUnitOptionsHtml(unitVal || 'g') + '</select>' +
         '<button type="button" class="pill-btn btn-danger" style="padding:9px 10px;" onclick="this.closest(\'div[style]\').remove()">Remove</button>' +
       '</div>' +
       '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11px; background:#f0fdf4; padding:5px 8px; border-radius:7px;">' +
-        '<span class="rec-recv-unit">Rec/Stock: <b>-</b></span>' +
-        '<span class="rec-preview">Sales Deduct: <b>0</b></span>' +
+        '<span class="rec-recv-unit">BLVD Unit: <b>-</b></span>' +
+        '<span class="rec-preview">Deduct: <b>0</b></span>' +
       '</div>';
 
-    const prodEl = row.querySelector('.rec-prod');
-    const qtyEl = row.querySelector('.rec-qty');
-    const unitEl = row.querySelector('.rec-unit');
-
-    prodEl.addEventListener('change', function() { refreshRecipeRowPreview(row); });
-    qtyEl.addEventListener('input', function() { refreshRecipeRowPreview(row); });
-    unitEl.addEventListener('change', function() { refreshRecipeRowPreview(row); });
+    row.querySelector('.rec-prod').addEventListener('change', function() { refreshRecipeRowPreview(row); });
+    row.querySelector('.rec-qty').addEventListener('input', function() { refreshRecipeRowPreview(row); });
+    row.querySelector('.rec-unit').addEventListener('change', function() { refreshRecipeRowPreview(row); });
 
     container.appendChild(row);
     refreshRecipeRowPreview(row);
   }
+
   function openAddMenuModal() {
     document.getElementById('menuModalTitle').innerText = '➕ Add New Menu Item & Recipe';
     document.getElementById('admItemId').value = '';
@@ -2136,6 +2062,7 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
       btn.disabled = false;
     }
   }
+
   function renderAdminMenuTable() {
     const q = ((document.getElementById('menuAdminSearch') && document.getElementById('menuAdminSearch').value) || '').trim().toLowerCase();
     const list = getNormalizedMenuItems().filter(function(it) {
@@ -2167,7 +2094,11 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
       '</tr>';
     }).join('') : '<tr><td colspan="6" style="text-align:center; color:#64748b;">কোনো মেনু আইটেম পাওয়া যায়নি</td></tr>';
   }
-  function onBranchChange() { updateEntryTypes(); updateProducts(); }
+
+  function onBranchChange() {
+    updateEntryTypes();
+    updateProducts();
+  }
 
   async function loadDashboard(forceRefresh) {
     const cached = readCache(CACHE_KEYS.DASH_STOCK);
@@ -2183,8 +2114,6 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
   }
 
   function renderDashboard() {
-    const rawBF = lockedBranch || document.getElementById('dashBranch').value;
-    const bF = rawBF === 'ALL' ? 'ALL' : mapToInventoryBranch(rawBF);
     const cF = document.getElementById('dashCat').value;
     const s = (document.getElementById('dashSearch').value || '').toLowerCase();
 
@@ -2193,87 +2122,114 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
       : (dashboardStock && Array.isArray(dashboardStock.rows) ? dashboardStock.rows : []);
 
     const list = rowsList.filter(function(i) {
-      const iBranch = i.branch ? mapToInventoryBranch(i.branch) : bF;
       const iCat = i.category || 'Food';
       const iProd = String(i.product || '');
-      const branchMatch = (bF === 'ALL') || !i.branch || (iBranch === bF);
-      return branchMatch &&
-        (cF === 'ALL' || iCat === cF) &&
-        (!s || iProd.toLowerCase().indexOf(s) !== -1);
+      return (cF === 'ALL' || iCat === cF) && (!s || iProd.toLowerCase().indexOf(s) !== -1);
     });
 
     document.getElementById('dashBody').innerHTML = list.length ? list.map(function(i) {
       const stockVal = Number(i.netStock !== undefined ? i.netStock : (i.net || 0));
       const unitStr = i.unit || 'Pcs';
-      const brLabel = i.branch || (bF === 'ALL' ? 'BLVD' : bF);
       return '<tr><td><b>' + escapeHtml(i.product) + '</b></td>' +
-        '<td><span class="badge">' + escapeHtml(brLabel) + '</span></td>' +
+        '<td><span class="badge">' + INVENTORY_BRANCH + '</span></td>' +
         '<td style="text-align:right;"><span class="' + (stockVal <= 0 ? 'stock-low' : 'stock-ok') + '">' + stockVal + ' ' + escapeHtml(unitStr) + '</span></td></tr>';
     }).join('') : '<tr><td colspan="3" style="text-align:center;">কোনো ডাটা নেই</td></tr>';
   }
 
   function updateProducts() {
-    const cat = document.getElementById('category').value;
-    const rawB = lockedBranch || document.getElementById('branch').value || '';
-    const b = mapToInventoryBranch(rawB).toLowerCase();
-    const list = allProducts.filter(function(i) {
-      if (i.category.toLowerCase() !== cat.toLowerCase()) return false;
-      const allowed = (i.allowedBranches || 'ALL').toUpperCase();
-      return allowed === 'ALL' || allowed === '' || allowed.toLowerCase().indexOf(b) !== -1;
+    const catEl = document.getElementById('category');
+    const prodEl = document.getElementById('product');
+    if (!catEl || !prodEl) return;
+
+    const cat = (catEl.value || 'Food').trim().toLowerCase();
+    const list = (allProducts || []).filter(function(i) {
+      const pCat = String(i.category || 'Food').trim().toLowerCase();
+      if (pCat !== cat) return false;
+      const allowedRaw = String(i.allowedBranches || 'ALL').trim().toUpperCase();
+      return !allowedRaw || allowedRaw === 'ALL' || allowedRaw.indexOf('BLVD') !== -1;
     });
-    document.getElementById('product').innerHTML = list.map(function(i) {
-      return '<option value="' + escapeHtml(i.name) + '" data-main="' + escapeHtml(i.mainUnit) + '" data-branch="' + escapeHtml(i.branchUnit) + '">' + escapeHtml(i.name) + '</option>';
-    }).join('');
+
+    if (!list.length) {
+      prodEl.innerHTML = '<option value="">-- কোনো পণ্য পাওয়া যায়নি --</option>';
+    } else {
+      prodEl.innerHTML = list.map(function(i) {
+        return '<option value="' + escapeHtml(i.name) + '" data-main="' + escapeHtml(i.mainUnit || 'Carton') + '" data-branch="' + escapeHtml(i.branchUnit || 'Pcs') + '">' + escapeHtml(i.name) + '</option>';
+      }).join('');
+    }
     autoSelectUnit();
   }
 
   function autoSelectUnit() {
     const prod = document.getElementById('product');
+    if (!prod || prod.selectedIndex < 0) return;
     const opt = prod.options.item(prod.selectedIndex);
-    const b = mapToInventoryBranch(lockedBranch || document.getElementById('branch').value);
-    if (opt) document.getElementById('unit').value = (b === 'Malqa') ? (opt.getAttribute('data-main') || 'Carton') : (opt.getAttribute('data-branch') || 'Pcs');
+    document.getElementById('unit').value = (opt && opt.getAttribute('data-branch')) || 'Pcs';
   }
 
   function updateEntryTypes() {
-    const b = mapToInventoryBranch(lockedBranch || document.getElementById('branch').value);
-    document.getElementById('type').innerHTML = (b === 'Malqa')
-      ? '<option value="Opening Stock">Opening Stock</option><option value="Received">Received</option><option value="Transfer">Transfer</option><option value="Current Stock">Current Stock</option><option value="Used">Used</option>'
-      : '<option value="Opening Stock">Opening Stock</option><option value="Received">Received</option><option value="Current Stock">Current Stock</option><option value="Used">Used</option>';
+    document.getElementById('type').innerHTML =
+      '<option value="Received">Received</option>' +
+      '<option value="Opening Stock">Opening Stock</option>' +
+      '<option value="Used">Used</option>';
     toggleToBranch();
   }
 
   function toggleToBranch() {
-    const b = mapToInventoryBranch(lockedBranch || document.getElementById('branch').value);
-    document.getElementById('toBranchBox').style.display = (b === 'Malqa' && document.getElementById('type').value === 'Transfer') ? 'block' : 'none';
+    document.getElementById('toBranchBox').style.display = 'none';
   }
 
   function submitData() {
-    const qty = document.getElementById('qty').value;
+    const qtyInput = document.getElementById('qty');
     const st = document.getElementById('status');
-    const b = mapToInventoryBranch(lockedBranch || document.getElementById('branch').value);
+    const saveBtn = document.getElementById('saveBtn');
+
+    const rawQty = Number(qtyInput.value);
+    const b = INVENTORY_BRANCH;
     const t = document.getElementById('type').value;
     const prod = (document.getElementById('product').value || '').trim();
-    const unit = (document.getElementById('unit').value || '').trim();
-    const dt = document.getElementById('date').value;
-    const toB = (b === 'Malqa' && t === 'Transfer') ? document.getElementById('toBranch').value : '';
+    const unit = (document.getElementById('unit').value || 'Pcs').trim();
+    const dt = document.getElementById('date').value || todayIso;
 
-    if (!qty || qty <= 0) { st.style.color = '#dc2626'; st.innerText = '⚠️ সঠিক পরিমাণ দিন!'; return; }
+    if (!prod) {
+      st.style.color = '#dc2626';
+      st.innerText = '⚠️ আগে একটি Product Name সিলেক্ট করুন!';
+      return;
+    }
+    if (!rawQty || isNaN(rawQty) || rawQty <= 0) {
+      st.style.color = '#dc2626';
+      st.innerText = '⚠️ সঠিক পরিমাণ (0-এর বেশি) দিন!';
+      return;
+    }
 
-    document.getElementById('qty').value = '';
+    qtyInput.value = '';
+    if (saveBtn) saveBtn.disabled = true;
     st.style.color = '#16a34a';
-    st.innerText = '✅ সেভ হয়েছে! (ব্যাকগ্রাউন্ডে আপডেট হচ্ছে...)';
-    const tbody = document.getElementById('tableBody');
-    tbody.innerHTML = '<tr><td><b>' + escapeHtml(b) + '</b><br><span class="badge">' + escapeHtml(t) + '</span></td><td>' + escapeHtml(prod) + '</td><td><b>' + qty + '</b> ' + escapeHtml(unit) + '</td></tr>' + tbody.innerHTML;
+    st.innerText = '⏳ BLVD ইনভেন্টরিতে সেভ হচ্ছে...';
 
     pendingBackgroundSaves++;
-    setBgBadge('saving', '⏳ Saving inventory...');
+    setBgBadge('saving', '⏳ Saving BLVD inventory...');
+
     callGasApi('saveInventoryData', {
-      date: dt, branch: b, lockedBranch: b, category: document.getElementById('category').value,
-      type: t, toBranch: toB, product: prod, qty: qty, unit: unit
+      date: dt,
+      branch: b,
+      lockedBranch: b,
+      category: document.getElementById('category').value,
+      type: t,
+      toBranch: '',
+      product: prod,
+      qty: rawQty,
+      unit: unit
     }).then(function() {
       pendingBackgroundSaves = Math.max(0, pendingBackgroundSaves - 1);
       if (pendingBackgroundSaves === 0) setBgBadge('saved', 'Saved ✓');
-      try { localStorage.removeItem(CACHE_KEYS.DASH_STOCK); } catch (e) {}
+      st.style.color = '#16a34a';
+      st.innerText = '✅ সেভ হয়েছে (' + prod + ' - ' + rawQty + ' ' + unit + ')!';
+
+      try {
+        localStorage.removeItem(CACHE_KEYS.DASH_STOCK);
+        localStorage.removeItem(CACHE_KEYS.RECENT_ENTRY);
+      } catch (e) {}
+
       loadData(true);
       if (document.getElementById('viewDash').classList.contains('active')) {
         loadDashboard(true);
@@ -2281,6 +2237,10 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
     }).catch(function(err) {
       pendingBackgroundSaves = Math.max(0, pendingBackgroundSaves - 1);
       setBgBadge('error', '⚠️ ' + (err && err.message ? err.message : 'Save error'));
+      st.style.color = '#dc2626';
+      st.innerText = '❌ সেভ ব্যর্থ হয়েছে: ' + (err && err.message ? err.message : 'Server error');
+    }).finally(function() {
+      if (saveBtn) saveBtn.disabled = false;
     });
   }
 
@@ -2289,13 +2249,9 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
       document.getElementById('tableBody').innerHTML = '';
       return;
     }
-    const filterBr = lockedBranch ? mapToInventoryBranch(lockedBranch) : "";
-    const filteredRows = filterBr
-      ? rows.filter(function(r) { return mapToInventoryBranch(r.branch || '') === filterBr; })
-      : rows;
 
-    document.getElementById('tableBody').innerHTML = filteredRows.map(function(r) {
-      const brVal = r.branch || '';
+    document.getElementById('tableBody').innerHTML = rows.map(function(r) {
+      const brVal = INVENTORY_BRANCH;
       const tpVal = r.type || '';
       const prVal = r.product || '';
       const qtVal = r.qty !== undefined ? r.qty : 0;
@@ -2315,12 +2271,15 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
 
   async function deleteRecentRow(rowNumber) {
     if (!rowNumber || rowNumber < 2) return;
-    if (!confirm('Row #' + rowNumber + ' ডিলিট করতে চান? Received হলে BLVD শিটের Received কলাম থেকেও বিয়োগ হবে।')) return;
+    if (!confirm('Row #' + rowNumber + ' ডিলিট করতে চান? BLVD স্টক স্বয়ংক্রিয়ভাবে পুনঃগণনা হবে।')) return;
 
     setBgBadge('saving', '⏳ Deleting row #' + rowNumber + '...');
     try {
       await callGasApi('deleteInventoryEntryByRow', { rowNumber: rowNumber });
-      try { localStorage.removeItem(CACHE_KEYS.DASH_STOCK); } catch (e) {}
+      try {
+        localStorage.removeItem(CACHE_KEYS.DASH_STOCK);
+        localStorage.removeItem(CACHE_KEYS.RECENT_ENTRY);
+      } catch (e) {}
       setBgBadge('saved', 'Deleted & Synced ✓');
       await loadData(true);
       if (document.getElementById('viewDash').classList.contains('active')) {
@@ -2349,4 +2308,6 @@ function calculateStockDeductionPreview(prodName, rawSalesQty, selectedUnit) {
   initApp();
 </script>
 </body>
+</html>
+  </body>
 </html>
